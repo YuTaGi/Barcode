@@ -518,17 +518,42 @@
         }
 
         // --- Camera Scanner Control (html5-qrcode) ---
+        const supportedBarcodeFormats = [
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.CODE_39,
+            Html5QrcodeSupportedFormats.CODE_93,
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.UPC_E,
+            Html5QrcodeSupportedFormats.ITF,
+            Html5QrcodeSupportedFormats.CODABAR,
+            Html5QrcodeSupportedFormats.QR_CODE,
+            Html5QrcodeSupportedFormats.DATA_MATRIX
+        ];
+
         async function startCamera() {
             if (isScanning) return;
             try {
                 cameraPlaceholder.classList.add('hidden');
                 if (!html5QrCode) {
-                    html5QrCode = new Html5Qrcode("reader");
+                    html5QrCode = new Html5Qrcode("reader", {
+                        formatsToSupport: supportedBarcodeFormats,
+                        experimentalFeatures: {
+                            useBarCodeDetectorIfSupported: true
+                        },
+                        verbose: false
+                    });
                 }
                 const config = {
-                    fps: 10,
-                    qrbox: { width: 250, height: 140 },
-                    aspectRatio: 1.333333
+                    fps: 15,
+                    // ขยายกรอบสแกนให้กว้างขึ้นสำหรับบาร์โค้ดเส้นยาวแบบ Code 39 / Code 128
+                    qrbox: (viewfinderWidth, viewfinderHeight) => {
+                        return {
+                            width: Math.floor(viewfinderWidth * 0.85),
+                            height: Math.floor(Math.min(viewfinderHeight * 0.55, 180))
+                        };
+                    }
                 };
 
                 await html5QrCode.start(
@@ -633,7 +658,13 @@
                     await stopCamera();
                 }
                 if (!html5QrCode) {
-                    html5QrCode = new Html5Qrcode("reader");
+                    html5QrCode = new Html5Qrcode("reader", {
+                        formatsToSupport: supportedBarcodeFormats,
+                        experimentalFeatures: {
+                            useBarCodeDetectorIfSupported: true
+                        },
+                        verbose: false
+                    });
                 }
                 const decodedText = await html5QrCode.scanFile(file, false);
                 addBarcode(decodedText);
