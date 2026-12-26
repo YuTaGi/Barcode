@@ -58,7 +58,7 @@
                 <div>
                     <h1 class="text-lg font-semibold leading-tight tracking-tight flex items-center gap-2">
                         สแกนนับสต็อก
-                        <span class="text-[10px] font-medium bg-white/20 px-1.5 py-0.5 rounded-md border border-white/10">v1.5</span>
+                        <span class="text-[10px] font-medium bg-white/20 px-1.5 py-0.5 rounded-md border border-white/10">v1.6</span>
                     </h1>
                     <p class="text-[11px] text-indigo-100">รวมรหัสซ้ำ & นับจำนวนอัตโนมัติ</p>
                 </div>
@@ -371,6 +371,86 @@
             renderList();
             playBeep();
             showScanFeedback(cleanCode);
+        }
+
+        function showScanFeedback(code) {
+            lastScanCodeText.textContent = code;
+            const badge = lastScanToast.querySelector('span:last-child');
+            if (badge) badge.textContent = scanMode > 0 ? '+1' : '-1';
+            lastScanToast.classList.remove('hidden', 'bg-emerald-600/95', 'bg-rose-600/95');
+            lastScanToast.classList.add(scanMode > 0 ? 'bg-emerald-600/95' : 'bg-rose-600/95');
+            scannerCard.classList.remove('scan-success-ring');
+            void scannerCard.offsetWidth; // trigger reflow
+            scannerCard.classList.add('scan-success-ring');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                lastScanToast.classList.add('hidden');
+            }, 1500);
+        }
+
+        function updateQty(code, delta) {
+            const index = stockItems.findIndex(i => i.code === code);
+            if (index === -1) return;
+            stockItems[index].qty += delta;
+            stockItems[index].updatedAt = Date.now();
+            if (stockItems[index].qty <= 0) {
+                stockItems.splice(index, 1);
+            }
+            saveData();
+            renderList();
+        }
+
+        function renderList() {
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            const filtered = stockItems.filter(item =>
+                item.code.toLowerCase().includes(query) ||
+                (item.note || '').toLowerCase().includes(query)
+            );
+
+            totalUniqueCount.textContent = stockItems.length;
+            totalQtyCount.textContent = stockItems.reduce((sum, item) => sum + item.qty, 0);
+
+            if (filtered.length === 0) {
+                itemsContainer.innerHTML = '';
+                itemsContainer.appendChild(emptyState);
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            itemsContainer.innerHTML = filtered.map(item => `
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex flex-col gap-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-mono font-bold text-slate-800 text-sm truncate">${escapeHtml(item.code)}</div>
+                            <input
+                                type="text"
+                                value="${escapeHtml(item.note || '')}"
+                                placeholder="เพิ่มชื่อสินค้า/หมายเหตุ..."
+                                onchange="updateNote('${escapeHtml(item.code)}', this.value)"
+                                class="mt-1 w-full text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                            >
+                        </div>
+                        <button onclick="deleteItem('${escapeHtml(item.code)}')" class="text-slate-300 hover:text-rose-500 p-1.5 transition" title="ลบรายการ">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                        <span class="text-[11px] text-slate-400">จำนวนสต็อก</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="updateQty('${escapeHtml(item.code)}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold flex items-center justify-center transition">-</button>
+                            <input
+                                type="number"
+                                min="1"
+                                value="${item.qty}"
+                                onchange="setDirectQty('${escapeHtml(item.code)}', this.value)"
+                                class="w-14 h-8 text-center font-bold text-sm text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            >
+                            <button onclick="updateQty('${escapeHtml(item.code)}', 1)" class="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold flex items-center justify-center transition">+</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
         }
 
         function setDirectQty(code, rawValue) {
