@@ -1,9 +1,17 @@
 <!DOCTYPE html>
-<html lang="th" class="light">
+<html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ระบบสแกนบาร์โค้ดนับสต็อก v3.3.1</title>
+    <title>ระบบสแกนบาร์โค้ดนับสต็อก v3.3.4</title>
+
+    <!-- iOS Web App / PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="สแกนสต็อก">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Cpath d='M42 52h10v76H42zm18 0h6v76h-6zm14 0h14v76H74zm22 0h6v76h-6zm14 0h10v76h-10zm18 0h10v76h-10z' fill='%23fff'/%3E%3C/svg%3E">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -12,231 +20,282 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Sarabun"', 'Inter', 'sans-serif'],
+                        sans: ['Inter', 'Noto Sans Thai', 'sans-serif'],
                     }
                 }
             }
-        }
+        };
     </script>
-    <!-- Google Fonts: Sarabun & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Libraries -->
+    <!-- Html5-QRCode -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <!-- PeerJS -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <!-- QRCodeJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <style>
-        body { font-family: 'Sarabun', 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        /* Ambient Background */
-        .ambient-bg {
-            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #ecfdf5 100%);
+        body {
+            background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+            -webkit-tap-highlight-color: transparent;
         }
-        .dark .ambient-bg {
-            background: linear-gradient(135deg, #0f172a 0%, #111827 50%, #09131c 100%);
+        .dark body {
+            background: radial-gradient(circle at top left, #1e1b4b 0%, #0f172a 45%, #020617 100%);
         }
-        /* Viewfinder Laser */
-        @keyframes scanLaser {
-            0% { top: 10%; opacity: 0.2; }
-            50% { top: 88%; opacity: 0.95; }
-            100% { top: 10%; opacity: 0.2; }
+        #reader video {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            border-radius: 1rem;
         }
-        .scan-laser { animation: scanLaser 2.2s ease-in-out infinite; }
-        /* Flash Vignette */
-        @keyframes flashGreen {
-            0% { box-shadow: inset 0 0 0 6px rgba(16, 185, 129, 0.85); }
-            100% { box-shadow: inset 0 0 0 0 rgba(16, 185, 129, 0); }
+        @keyframes scanLine {
+            0% { top: 8%; opacity: 0.4; }
+            50% { top: 88%; opacity: 1; }
+            100% { top: 8%; opacity: 0.4; }
         }
-        @keyframes flashRed {
-            0% { box-shadow: inset 0 0 0 6px rgba(244, 63, 94, 0.85); }
-            100% { box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0); }
-        }
-        .flash-add { animation: flashGreen 0.35s ease-out; }
-        .flash-sub { animation: flashRed 0.35s ease-out; }
-        /* Count Pop */
+        .scan-laser { animation: scanLine 2.1s ease-in-out infinite; }
         @keyframes countPop {
             0% { transform: scale(1); }
-            45% { transform: scale(1.18); }
+            40% { transform: scale(1.2); }
             100% { transform: scale(1); }
         }
-        .pop-anim { animation: countPop 0.28s ease-out; }
-        /* Tab Transition */
-        @keyframes fadeSlideIn {
-            from { opacity: 0; transform: translateY(6px); }
+        .count-pop { animation: countPop 0.28s ease-out; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .tab-panel-active { animation: fadeSlideIn 0.22s ease-out; }
+        .tab-panel { animation: fadeUp 0.2s ease-out; }
+        @keyframes flashGreen {
+            0% { box-shadow: inset 0 0 0 0 rgba(16, 185, 129, 0.8); }
+            100% { box-shadow: inset 0 0 0 28px rgba(16, 185, 129, 0); }
+        }
+        @keyframes flashRed {
+            0% { box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0.8); }
+            100% { box-shadow: inset 0 0 0 28px rgba(244, 63, 94, 0); }
+        }
+        .flash-green { animation: flashGreen 0.35s ease-out; }
+        .flash-red { animation: flashRed 0.35s ease-out; }
+
         /* Custom Scrollbar */
-        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
-        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.65); }
-        /* Reader Styling */
-        #reader video { border-radius: 0.75rem; object-fit: cover; width: 100% !important; }
-        #reader { border: none !important; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.3); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.5); }
+
         @media print {
-            .no-print { display: none !important; }
+            header, nav, #fabScanBtn, #syncCard, #scannerCard, #exportCard, .no-print { display: none !important; }
+            body { background: #fff !important; color: #000 !important; }
+            main { display: block !important; max-width: 100% !important; padding: 0 !important; }
         }
     </style>
 </head>
-<body class="ambient-bg text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 pb-24 lg:pb-8">
+<body class="text-slate-800 dark:text-slate-100 min-h-screen font-sans pb-24 lg:pb-8">
 
     <!-- Header -->
-    <header class="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 dark:from-indigo-950 dark:via-slate-900 dark:to-slate-900 text-white shadow-sm sticky top-0 z-30 border-b border-white/10">
-        <div class="max-w-7xl mx-auto px-3.5 lg:px-6 py-2.5 lg:py-3 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 lg:gap-3">
-                <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl lg:rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/25 shadow-inner shrink-0">
-                    <i class="fa-solid fa-barcode text-lg lg:text-xl"></i>
+    <header class="sticky top-0 z-40 bg-indigo-600/95 dark:bg-indigo-950/90 backdrop-blur-md text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 lg:px-6 py-2.5 lg:py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-barcode text-lg"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h1 class="text-sm sm:text-base lg:text-lg font-semibold leading-tight tracking-tight flex items-center gap-1.5">
                         สแกนนับสต็อก
-                        <span class="text-[9px] lg:text-[10px] font-medium bg-white/20 backdrop-blur-sm px-1.5 py-0.5 rounded-full border border-white/20">v3.3.1</span>
+                        <span class="text-[9px] lg:text-[10px] font-medium bg-white/20 px-1.5 py-0.5 rounded-full border border-white/20">v3.3.4</span>
                     </h1>
-                    <p class="text-[10px] lg:text-[11px] text-indigo-100/90 hidden sm:block">ซิงก์มือถือเข้าคอมแบบเรียลไทม์ & จัดการสต็อก</p>
+                    <p class="text-[10px] sm:text-[11px] text-indigo-100/85 truncate">ซิงก์มือถือ ↔ คอม เรียลไทม์ &amp; จัดการสต็อก</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                <div id="syncStatusPill" class="flex items-center gap-1.5 text-[10px] lg:text-[11px] font-medium bg-white/15 px-2.5 py-1 rounded-full border border-white/20">
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div id="syncHeaderBadge" class="hidden sm:flex items-center gap-1.5 bg-white/10 border border-white/15 px-2.5 py-1 rounded-full text-[11px]">
                     <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
                     <span id="syncLabel">ออฟไลน์</span>
                 </div>
-                <button id="themeToggleBtn" type="button" title="สลับโหมดมืด/สว่าง" class="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition active:scale-95 border border-white/15">
-                    <i id="themeIcon" class="fa-solid fa-sun text-amber-300 text-xs lg:text-sm"></i>
+                <button id="darkModeBtn" type="button" title="สลับโหมดสว่าง/มืด" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 flex items-center justify-center transition active:scale-95">
+                    <i id="darkModeIcon" class="fa-solid fa-moon text-sm"></i>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Container -->
-    <main class="max-w-7xl w-full mx-auto px-3 lg:px-6 py-3 lg:py-5 flex-1 flex flex-col gap-3 lg:gap-5">
-
-        <!-- Session Name & Summary Top Bar (Compact 2-col on mobile) -->
-        <div class="grid grid-cols-2 md:grid-cols-12 gap-2.5 lg:gap-4 items-stretch">
-            <div class="col-span-2 md:col-span-6 bg-white/95 dark:bg-slate-800/85 backdrop-blur-md rounded-2xl px-3.5 py-2.5 lg:py-3 shadow-sm border border-slate-200/80 dark:border-slate-700/60 flex items-center gap-2.5">
-                <div class="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-clipboard-list text-xs lg:text-sm"></i>
-                </div>
-                <input id="sessionNameInput" type="text" placeholder="ตั้งชื่อรอบการนับ (เช่น คลัง A, นับสิ้นเดือน)..." class="w-full bg-transparent text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:outline-none">
-            </div>
-            <div class="col-span-1 md:col-span-3 bg-white/95 dark:bg-slate-800/85 rounded-2xl px-3.5 py-2.5 lg:py-3 shadow-sm border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between">
+    <main class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 lg:py-5">
+        <!-- Compact Summary Bar -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-4 mb-3 lg:mb-5">
+            <div class="bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm flex items-center justify-between">
                 <div>
-                    <div class="text-[10px] lg:text-[11px] font-medium text-slate-500 dark:text-slate-400">รายการ (SKU)</div>
-                    <div id="totalSkuCount" class="text-xl lg:text-2xl font-bold text-indigo-600 dark:text-indigo-400 leading-tight mt-0.5">0</div>
+                    <div class="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-medium">จำนวนรายการ (SKU)</div>
+                    <div id="totalSku" class="text-xl lg:text-2xl font-bold text-indigo-600 dark:text-indigo-400 leading-tight mt-0.5">0</div>
                 </div>
-                <div class="w-8 h-8 lg:w-10 lg:h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                    <i class="fa-solid fa-tags text-xs lg:text-base"></i>
+                <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+                    <i class="fa-solid fa-boxes-stacked text-sm lg:text-base"></i>
                 </div>
             </div>
-            <div class="col-span-1 md:col-span-3 bg-white/95 dark:bg-slate-800/85 rounded-2xl px-3.5 py-2.5 lg:py-3 shadow-sm border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between">
+            <div class="bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm flex items-center justify-between">
                 <div>
-                    <div class="text-[10px] lg:text-[11px] font-medium text-slate-500 dark:text-slate-400">รวมทั้งหมด (ชิ้น)</div>
-                    <div id="totalQtyCount" class="text-xl lg:text-2xl font-bold text-emerald-600 dark:text-emerald-400 leading-tight mt-0.5">0</div>
+                    <div class="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-medium">ยอดรวมทั้งหมด (ชิ้น)</div>
+                    <div id="totalQty" class="text-xl lg:text-2xl font-bold text-emerald-600 dark:text-emerald-400 leading-tight mt-0.5">0</div>
                 </div>
-                <div class="w-8 h-8 lg:w-10 lg:h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                    <i class="fa-solid fa-cubes text-xs lg:text-base"></i>
+                <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
+                    <i class="fa-solid fa-layer-group text-sm lg:text-base"></i>
                 </div>
             </div>
-        </div>
+            <div class="hidden lg:flex bg-white/95 dark:bg-slate-800/90 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm items-center justify-between col-span-2">
+                <div class="min-w-0 flex-1 pr-3">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">ชื่อรอบการนับ / หัวบิล</div>
+                    <input id="sessionNameDesktop" type="text" placeholder="เช่น นับสต็อก คลัง A" class="w-full mt-1 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div id="backupStatusDesktop" class="text-xs text-right text-slate-500 dark:text-slate-400 shrink-0">
+                    พร้อมใช้งาน
+                </div>
+            </div>
+        </section>
 
-        <!-- Desktop 2-Column Layout -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-start">
+        <!-- Responsive Workspace Grid (2 Columns on PC, Tabbed on Mobile) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
 
-            <!-- Left Column: Scanner, Sync & History (4 cols) -->
-            <div id="tabScan" class="lg:col-span-4 lg:sticky lg:top-20 flex flex-col gap-3 lg:gap-4 tab-panel-active">
+            <!-- LEFT COLUMN: Sync + Camera + Manual + History -->
+            <div id="tabScan" class="tab-panel lg:col-span-4 space-y-3 lg:space-y-4">
 
-                <!-- Scanner Card (Put first on mobile for instant scanning) -->
-                <section id="scannerCard" class="order-1 lg:order-2 bg-white/95 dark:bg-slate-800/85 backdrop-blur-md rounded-2xl p-3.5 lg:p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/60">
-                    <!-- Mode Switcher & Multiplier -->
-                    <div class="flex items-center justify-between gap-2 mb-2.5">
-                        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900/70 p-0.5 border border-slate-200/70 dark:border-slate-700/70">
-                            <button id="modeAddBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-semibold bg-emerald-600 text-white shadow-xs transition">
-                                <i class="fa-solid fa-plus mr-1"></i>รับเข้า
-                            </button>
-                            <button id="modeSubBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-semibold text-slate-600 dark:text-slate-300 transition">
-                                <i class="fa-solid fa-minus mr-1"></i>ตัดสต็อก
+                <!-- Sync Card (Collapsible on Mobile) -->
+                <section id="syncCard" class="bg-white/95 dark:bg-slate-800/90 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm overflow-hidden">
+                    <button id="toggleSyncPanelBtn" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-wifi text-indigo-600 dark:text-indigo-400 text-xs"></i>
+                            <span class="text-xs font-semibold">ซิงก์มือถือ ↔ คอมพิวเตอร์</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="syncCardStatus" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">ออฟไลน์</span>
+                            <i id="syncChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 lg:hidden transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <div id="syncPanelBody" class="hidden lg:block px-3.5 pb-3.5 pt-1 border-t border-slate-100 dark:border-slate-700/60 space-y-2.5">
+                        <button id="createRoomBtn" type="button" class="w-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs font-semibold py-2 px-3 rounded-xl border border-indigo-200/70 dark:border-indigo-500/30 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-qrcode"></i> เปิดห้องรับสแกนบนคอม (สร้าง QR)
+                        </button>
+
+                        <div id="hostQrArea" class="hidden bg-slate-50 dark:bg-slate-900/60 rounded-xl p-3 border border-slate-200/80 dark:border-slate-700 text-center space-y-2">
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">สแกน QR หรือกรอกรหัสห้องนี้บนมือถือ</div>
+                            <div id="qrcodeContainer" class="flex justify-center bg-white p-2 rounded-xl w-fit mx-auto shadow-sm"></div>
+                            <div class="flex items-center justify-center gap-2">
+                                <span id="hostRoomCode" class="font-mono text-base font-bold tracking-widest text-indigo-600 dark:text-indigo-400">------</span>
+                                <button id="copyRoomCodeBtn" type="button" class="text-[11px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 px-2 py-0.5 rounded-lg hover:bg-slate-100 transition">
+                                    คัดลอก
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input id="joinRoomInput" type="text" maxlength="8" placeholder="ใส่รหัสห้อง 6 หลัก..." class="flex-1 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button id="joinRoomBtn" type="button" class="bg-slate-800 hover:bg-slate-900 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl transition active:scale-95">
+                                เชื่อมต่อ
                             </button>
                         </div>
-                        <div class="flex items-center gap-1">
-                            <button type="button" data-mult="1" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white">x1</button>
-                            <button type="button" data-mult="6" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">x6</button>
-                            <button type="button" data-mult="12" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">x12</button>
-                            <input id="customMultInput" type="number" min="1" placeholder="เอง" class="w-10 px-1 py-1 rounded-lg text-[11px] text-center bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                        </div>
+
+                        <button id="disconnectSyncBtn" type="button" class="hidden w-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-semibold py-2 px-3 rounded-xl border border-rose-200/80 dark:border-rose-500/30 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-link-slash"></i> ตัดการเชื่อมต่อ / ปิดห้อง
+                        </button>
                     </div>
+                </section>
 
-                    <!-- Camera Viewport -->
-                    <div id="cameraViewport" class="relative w-full aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden shadow-inner border border-slate-800">
+                <!-- Camera & Scan Controls Card -->
+                <section id="scannerCard" class="bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+                    <!-- Camera Viewport (Expanded for easier scanning) -->
+                    <div id="cameraViewport" class="relative w-full aspect-[3/4] sm:aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden shadow-inner border border-slate-800">
                         <div id="reader" class="w-full h-full"></div>
 
                         <!-- Placeholder centered -->
                         <div id="cameraPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4 text-center pointer-events-none z-10">
-                            <div class="w-12 h-12 rounded-2xl bg-slate-800/80 flex items-center justify-center mb-2 border border-slate-700">
-                                <i class="fa-solid fa-camera-slash text-xl"></i>
+                            <div class="w-14 h-14 rounded-2xl bg-slate-800/85 flex items-center justify-center mb-2.5 border border-slate-700">
+                                <i class="fa-solid fa-camera-slash text-2xl"></i>
                             </div>
-                            <div class="text-xs font-semibold text-slate-200">กล้องปิดอยู่</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">กดปุ่ม "เปิดกล้อง" ด้านล่างเพื่อเริ่มสแกน</div>
+                            <div class="text-sm font-semibold text-slate-200">กล้องปิดอยู่</div>
+                            <div class="text-[11px] text-slate-400 mt-1">กดปุ่ม "เปิดกล้อง" ด้านล่างเพื่อเริ่มสแกน</div>
                         </div>
 
-                        <!-- Viewfinder 4 Corners -->
+                        <!-- Viewfinder 4 Corners (Wider) -->
                         <div id="viewfinderOverlay" class="hidden absolute inset-0 pointer-events-none z-20">
-                            <div class="absolute inset-[14%]">
-                                <div class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl-xl"></div>
-                                <div class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr-xl"></div>
-                                <div class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl-xl"></div>
-                                <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br-xl"></div>
+                            <div class="absolute inset-[10%]">
+                                <div class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-emerald-400 rounded-tl-xl"></div>
+                                <div class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-emerald-400 rounded-tr-xl"></div>
+                                <div class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-emerald-400 rounded-bl-xl"></div>
+                                <div class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-emerald-400 rounded-br-xl"></div>
                                 <div class="scan-laser absolute left-2 right-2 h-0.5 bg-emerald-400 shadow-[0_0_8px_#34d399]"></div>
                             </div>
                         </div>
 
-                        <!-- Multiplier Badge -->
-                        <div id="multBadge" class="hidden absolute top-2.5 right-2.5 z-30 bg-violet-600/90 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-md backdrop-blur-sm">
-                            x1
+                        <!-- Single Scan Paused Overlay -->
+                        <div id="resumeOverlay" class="hidden absolute inset-0 z-30 bg-slate-900/60 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center">
+                            <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center mb-2">
+                                <i class="fa-solid fa-check text-xl"></i>
+                            </div>
+                            <div id="pausedCodeText" class="text-sm font-mono font-bold text-white mb-3 truncate max-w-full px-2"></div>
+                            <button id="resumeScanBtn" type="button" class="bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold px-6 py-3 rounded-2xl shadow-lg active:scale-95 transition flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i> แตะเพื่อสแกนต่อทันที
+                            </button>
                         </div>
 
-                        <!-- Toast Notification inside viewport -->
-                        <div id="scanToast" class="hidden absolute bottom-2.5 left-2.5 right-2.5 z-30 bg-slate-900/90 backdrop-blur-md text-white px-3 py-2 rounded-xl border border-white/15 shadow-lg text-xs">
-                            <div class="flex items-center justify-between gap-2">
-                                <span id="toastCode" class="font-mono font-bold truncate"></span>
-                                <span id="toastDelta" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold shrink-0"></span>
-                            </div>
-                            <div id="toastSub" class="text-[11px] text-slate-300 truncate mt-0.5"></div>
+                        <!-- Multiplier Badge -->
+                        <div id="multBadge" class="hidden absolute top-2.5 right-2.5 z-20 bg-indigo-600/90 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow">
+                            โหมด x1
                         </div>
+
+                        <!-- Scan Toast -->
+                        <div id="scanToast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-slate-900/90 text-white text-xs font-medium px-3.5 py-1.5 rounded-full shadow-lg border border-white/10 whitespace-nowrap max-w-[92%] truncate"></div>
                     </div>
 
-                    <!-- Primary Camera Button & Secondary Controls -->
-                    <div class="flex items-center gap-2 mt-2.5">
+                    <!-- Primary Camera Buttons -->
+                    <div class="flex items-center gap-2 mt-3">
                         <button id="toggleCameraBtn" type="button" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2">
                             <i class="fa-solid fa-camera"></i> <span>เปิดกล้อง</span>
                         </button>
-                        <button id="switchCamBtn" type="button" title="สลับกล้อง" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-95">
+                        <button id="switchCamBtn" type="button" title="สลับกล้อง" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 w-10 h-10 rounded-xl flex items-center justify-center transition active:scale-95">
                             <i class="fa-solid fa-camera-rotate"></i>
                         </button>
-                        <button id="torchBtn" type="button" title="เปิด/ปิดไฟฉาย" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-95">
+                        <button id="torchBtn" type="button" title="ไฟฉาย" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 w-10 h-10 rounded-xl flex items-center justify-center transition active:scale-95">
                             <i class="fa-solid fa-bolt"></i>
-                        </button>
-                        <button id="zoomBtn" type="button" title="ซูมกล้อง" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-95 text-[11px] font-bold">
-                            1x
                         </button>
                     </div>
 
-                    <!-- Manual Barcode Form (+ เพิ่ม) -->
-                    <form id="manualForm" class="flex gap-2 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-700/60">
-                        <input id="manualInput" type="text" placeholder="พิมพ์หรือยิงรหัสบาร์โค้ด..." class="flex-1 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-xs transition active:scale-95 shrink-0">
-                            <i class="fa-solid fa-plus mr-1"></i>เพิ่ม
+                    <!-- Mode (+ / -) & Multiplier -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+                        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900/70 p-0.5 border border-slate-200/70 dark:border-slate-700">
+                            <button id="modeAddBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm transition">+ รับเข้า</button>
+                            <button id="modeSubBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition">- ตัดสต็อก</button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button type="button" data-mult="1" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white">x1</button>
+                            <button type="button" data-mult="6" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">x6</button>
+                            <button type="button" data-mult="12" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">x12</button>
+                            <input id="customMultInput" type="number" min="1" max="999" value="1" class="w-12 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-1.5 py-0.5 text-[11px] text-center font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <!-- Manual Input (+ เพิ่ม) -->
+                    <form id="manualForm" class="flex gap-2 mt-2.5">
+                        <input id="manualInput" type="text" placeholder="พิมพ์หรือยิงบาร์โค้ดด้วยปืนสแกน..." class="flex-1 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition active:scale-95 shrink-0">
+                            + เพิ่ม
                         </button>
                     </form>
 
-                    <!-- Auto-reset Multiplier & Cooldown -->
-                    <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-2.5">
-                        <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                            <input id="autoResetMultChk" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
-                            รีเซ็ตเป็น x1 หลังสแกน
-                        </label>
+                    <!-- Single Scan, Auto-reset Multiplier & Cooldown -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 mt-2.5">
+                        <div class="flex items-center gap-3">
+                            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                                <input id="singleScanChk" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
+                                <span class="font-medium text-indigo-600 dark:text-indigo-400">สแกนทีละครั้ง</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                                <input id="autoResetMultChk" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
+                                รีเซ็ต x1
+                            </label>
+                        </div>
                         <div class="flex items-center gap-1">
                             <span>หน่วง:</span>
                             <select id="cooldownSelect" class="bg-slate-100 dark:bg-slate-700 rounded-lg px-1.5 py-0.5 text-[11px] focus:outline-none">
@@ -249,467 +308,381 @@
                     </div>
                 </section>
 
-                <!-- Realtime Phone <-> PC Sync Card (Collapsible on mobile) -->
-                <section class="order-2 lg:order-1 bg-white/95 dark:bg-slate-800/85 backdrop-blur-md rounded-2xl p-3.5 lg:p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/60">
-                    <button id="toggleSyncCardBtn" type="button" class="w-full flex items-center justify-between text-left lg:pointer-events-none">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-2">
-                            <i class="fa-solid fa-link text-indigo-500"></i> ซิงก์มือถือ ↔ คอม
-                        </h2>
-                        <div class="flex items-center gap-2">
-                            <span id="syncCardStatus" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">ยังไม่เชื่อมต่อ</span>
-                            <i id="syncChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 lg:hidden transition-transform"></i>
-                        </div>
-                    </button>
-
-                    <div id="syncCardBody" class="hidden lg:flex flex-col gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/60">
-                        <button id="createHostBtn" type="button" class="w-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs font-semibold py-2 px-3 rounded-xl border border-indigo-200/80 dark:border-indigo-500/30 transition active:scale-[0.98] flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-qrcode"></i> เปิดห้องรับสแกนบนคอม (สร้าง QR)
-                        </button>
-
-                        <div id="hostQrArea" class="hidden bg-slate-50 dark:bg-slate-900/60 rounded-xl p-3 border border-slate-200 dark:border-slate-700 flex flex-col items-center gap-2 mt-1">
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400">สแกน QR นี้ด้วยกล้องมือถือเพื่อจับคู่</div>
-                            <div id="qrCanvas" class="bg-white p-2 rounded-lg shadow-xs"></div>
-                            <div class="flex items-center gap-2 text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 tracking-widest">
-                                รหัสห้อง: <span id="hostRoomCode">------</span>
-                            </div>
-                        </div>
-
-                        <div class="flex gap-2 mt-1">
-                            <input id="joinRoomInput" type="text" maxlength="8" placeholder="ใส่รหัสห้อง 6 หลัก..." class="flex-1 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <button id="joinRoomBtn" type="button" class="bg-slate-800 hover:bg-slate-900 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl transition active:scale-95">
-                                เชื่อมต่อ
-                            </button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Scan History (Latest 20) -->
-                <section class="order-3 bg-white/95 dark:bg-slate-800/85 backdrop-blur-md rounded-2xl p-3.5 lg:p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/60">
+                <!-- Scan History (Visible on Desktop or under Camera) -->
+                <section class="bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                        <h3 class="text-xs font-semibold flex items-center gap-1.5">
                             <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i> ประวัติสแกนล่าสุด
-                        </h2>
-                        <span id="historyCount" class="text-[10px] text-slate-400">0 รายการ</span>
+                        </h3>
+                        <span class="text-[10px] text-slate-400">เก็บ 15 รายการ</span>
                     </div>
-                    <div id="historyContainer" class="custom-scroll flex flex-col gap-1.5 max-h-40 overflow-y-auto pr-1 text-[11px]">
-                        <div class="text-slate-400 text-center py-3">ยังไม่มีประวัติการสแกน</div>
+                    <div id="historyList" class="space-y-1 max-h-36 overflow-y-auto text-[11px] text-slate-500 dark:text-slate-400">
+                        <div class="text-center py-2 text-slate-400">ยังไม่มีประวัติการสแกน</div>
                     </div>
                 </section>
             </div>
 
-            <!-- Right Column: Stock Management & Export (8 cols) -->
-            <div class="lg:col-span-8 flex flex-col gap-4 lg:gap-5">
-
-                <!-- TAB 2: STOCK ITEMS LIST -->
-                <section id="tabList" class="hidden lg:flex flex-col gap-3 tab-panel-active">
-                    <div class="bg-white/95 dark:bg-slate-800/85 backdrop-blur-md rounded-2xl p-3.5 lg:p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/60">
-                        <!-- Search, Sort & View Controls -->
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
-                            <div class="relative flex-1">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                <input id="searchInput" type="text" placeholder="ค้นหารหัสบาร์โค้ด หรือชื่อสินค้า..." class="w-full bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl pl-8 pr-8 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                                    <i class="fa-solid fa-xmark text-sm"></i>
-                                </button>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <select id="sortSelect" class="flex-1 sm:flex-none bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                    <option value="latest">ล่าสุดขึ้นก่อน</option>
-                                    <option value="qty_desc">จำนวนมาก → น้อย</option>
-                                    <option value="code_asc">รหัส A → Z</option>
-                                </select>
-                                <button id="viewToggleBtn" type="button" title="สลับมุมมองการ์ด/กระชับ" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 flex items-center justify-center transition shrink-0">
-                                    <i id="viewToggleIcon" class="fa-solid fa-list text-xs"></i>
-                                </button>
-                            </div>
+            <!-- RIGHT COLUMN: Stock List + Export/Settings -->
+            <div class="lg:col-span-8 space-y-4">
+                <!-- Stock List Tab -->
+                <section id="tabList" class="tab-panel hidden lg:block bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h2 class="text-sm font-semibold flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-indigo-600 dark:text-indigo-400"></i>
+                            รายการสต็อกทั้งหมด
+                            <span id="saveStatus" class="text-[10px] font-normal text-slate-400 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded-full">บันทึกล่าสุด</span>
+                        </h2>
+                        <div class="flex items-center gap-1.5">
+                            <button id="viewToggleBtn" type="button" class="text-[11px] bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                                <i class="fa-solid fa-bars"></i> <span>กระชับ</span>
+                            </button>
+                            <select id="sortSelect" class="text-[11px] bg-slate-100 dark:bg-slate-700 rounded-lg px-2 py-1 focus:outline-none">
+                                <option value="latest">ล่าสุด</option>
+                                <option value="qtyDesc">จำนวนมาก → น้อย</option>
+                                <option value="codeAsc">รหัส A-Z</option>
+                            </select>
                         </div>
+                    </div>
 
-                        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-                            <span id="saveStatus">บันทึกอัตโนมัติในเครื่อง</span>
-                            <span id="filterCountLabel"></span>
-                        </div>
+                    <div class="relative mb-3">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input id="searchInput" type="text" placeholder="ค้นหารหัสบาร์โค้ด หรือ ชื่อสินค้า..." class="w-full bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl pl-8 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
 
-                        <!-- Items List Container -->
-                        <div id="itemsContainer" class="custom-scroll flex flex-col gap-2 max-h-[60vh] lg:max-h-[calc(100vh-300px)] overflow-y-auto pr-1"></div>
+                    <div id="itemsContainer" class="space-y-2 lg:max-h-[calc(100vh-300px)] lg:overflow-y-auto pr-0.5">
+                        <!-- Rendered by JS -->
                     </div>
                 </section>
 
-                <!-- TAB 3: EXPORT & SETTINGS -->
-                <section id="tabExport" class="hidden lg:flex flex-col gap-3 tab-panel-active no-print">
-                    <div class="bg-white/95 dark:bg-slate-800/85 backdrop-blur-md rounded-2xl p-3.5 lg:p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/60">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                                <i class="fa-solid fa-file-export text-indigo-500"></i> ส่งออก & สำรองข้อมูล
-                            </h2>
-                            <span id="backupStatusText" class="text-[11px] text-slate-400">ยังไม่ได้สำรองข้อมูล</span>
-                        </div>
+                <!-- Export & Settings Tab -->
+                <section id="tabExport" class="tab-panel hidden lg:block bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-semibold flex items-center gap-2">
+                            <i class="fa-solid fa-file-export text-indigo-600 dark:text-indigo-400"></i>
+                            ส่งออกข้อมูล &amp; ตั้งค่า
+                        </h2>
+                        <span id="backupStatusMobile" class="text-[10px] text-slate-400 lg:hidden">พร้อมใช้งาน</span>
+                    </div>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                            <button id="exportCsvBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95">
-                                <i class="fa-solid fa-file-csv"></i> <span>CSV</span>
-                            </button>
-                            <button id="copyExcelBtn" type="button" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold py-2.5 px-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95">
-                                <i class="fa-solid fa-table"></i> <span>Excel</span>
-                            </button>
-                            <button id="copyLineBtn" type="button" class="bg-green-500 hover:bg-green-600 text-white text-xs font-semibold py-2.5 px-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95">
-                                <i class="fa-brands fa-line"></i> <span>LINE</span>
-                            </button>
-                            <button id="shareCsvBtn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold py-2.5 px-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95">
-                                <i class="fa-solid fa-share-nodes"></i> <span>แชร์</span>
-                            </button>
-                            <button id="printReportBtn" type="button" class="bg-slate-600 hover:bg-slate-700 text-white text-xs font-semibold py-2.5 px-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95">
-                                <i class="fa-solid fa-print"></i> <span>พิมพ์</span>
-                            </button>
-                            <button id="exportJsonBtn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 px-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95">
-                                <i class="fa-solid fa-download"></i> <span>สำรอง</span>
-                            </button>
-                        </div>
+                    <!-- Mobile Session Name -->
+                    <div class="lg:hidden">
+                        <label class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">ชื่อรอบการนับ / หัวบิล</label>
+                        <input id="sessionNameMobile" type="text" placeholder="เช่น นับสต็อก คลัง A" class="w-full mt-1 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60">
-                            <label class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition">
-                                <i class="fa-solid fa-upload"></i> นำเข้า JSON
-                                <input id="importJsonInput" type="file" accept=".json" class="hidden">
-                            </label>
-                            <label class="bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/15 dark:hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-500/30 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition">
-                                <i class="fa-solid fa-database"></i> ฐานชื่อสินค้า (CSV)
-                                <input id="importMasterInput" type="file" accept=".csv,.txt" class="hidden">
-                            </label>
-                            <button id="restoreSnapshotBtn" type="button" class="bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/30 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
-                                <i class="fa-solid fa-rotate-left"></i> กู้คืนก่อนล้าง
-                            </button>
-                            <button id="clearAllBtn" type="button" class="bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-500/30 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
-                                <i class="fa-solid fa-trash-can"></i> ล้างทั้งหมด
-                            </button>
-                        </div>
-                        <div id="masterDbStatus" class="text-[11px] text-slate-400 mt-2">ฐานชื่อสินค้า: 0 รายการ</div>
+                    <!-- Export Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                        <button id="exportCsvBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-file-csv"></i> CSV / Excel
+                        </button>
+                        <button id="copyTsvBtn" type="button" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-table"></i> คัดลอก Excel
+                        </button>
+                        <button id="copyLineBtn" type="button" class="bg-green-500 hover:bg-green-600 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                            <i class="fa-brands fa-line text-sm"></i> ส่ง LINE
+                        </button>
+                        <button id="shareCsvBtn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-share-nodes"></i> แชร์ไฟล์
+                        </button>
+                        <button id="printBtn" type="button" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-print"></i> พิมพ์ / PDF
+                        </button>
+                        <button id="backupJsonBtn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> สำรอง JSON
+                        </button>
+                    </div>
+
+                    <!-- Import / Restore / Clear -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-slate-100 dark:border-slate-700/60">
+                        <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-upload"></i> นำเข้า JSON
+                            <input id="importJsonInput" type="file" accept=".json" class="hidden">
+                        </label>
+                        <label class="cursor-pointer bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition border border-amber-200/70 dark:border-amber-500/30">
+                            <i class="fa-solid fa-database"></i> ชื่อสินค้า CSV
+                            <input id="importMasterInput" type="file" accept=".csv" class="hidden">
+                        </label>
+                        <button id="restoreSnapshotBtn" type="button" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-rotate-left"></i> กู้คืนก่อนล้าง
+                        </button>
+                        <button id="clearAllBtn" type="button" class="bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-semibold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition border border-rose-200/70 dark:border-rose-500/30">
+                            <i class="fa-solid fa-trash-can"></i> ล้างทั้งหมด
+                        </button>
                     </div>
                 </section>
             </div>
         </div>
     </main>
 
+    <!-- Mobile Floating Action Button (Shown only on List/Export tabs) -->
+    <button id="fabScanBtn" type="button" class="hidden lg:hidden fixed bottom-20 right-4 z-40 w-13 h-13 w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-xl flex items-center justify-center active:scale-95 transition">
+        <i class="fa-solid fa-qrcode text-xl"></i>
+    </button>
+
     <!-- Mobile Bottom Navigation Bar -->
-    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-700/80 z-40 px-2 py-1.5 shadow-lg">
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5">
         <div class="grid grid-cols-3 gap-1 max-w-md mx-auto">
-            <button type="button" data-tab="scan" class="nav-tab flex flex-col items-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-500/15 font-semibold text-[11px]">
-                <i class="fa-solid fa-camera text-base mb-0.5"></i> สแกน
+            <button type="button" data-tab="scan" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-500/15">
+                <i class="fa-solid fa-barcode text-base"></i>
+                <span class="text-[10px] font-semibold mt-0.5">สแกน</span>
             </button>
-            <button type="button" data-tab="list" class="nav-tab flex flex-col items-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-medium text-[11px]">
-                <i class="fa-solid fa-boxes-stacked text-base mb-0.5"></i> รายการสต็อก
+            <button type="button" data-tab="list" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+                <i class="fa-solid fa-boxes-stacked text-base"></i>
+                <span class="text-[10px] font-semibold mt-0.5">รายการสต็อก</span>
             </button>
-            <button type="button" data-tab="export" class="nav-tab flex flex-col items-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-medium text-[11px]">
-                <i class="fa-solid fa-sliders text-base mb-0.5"></i> ส่งออก/ตั้งค่า
+            <button type="button" data-tab="export" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+                <i class="fa-solid fa-file-export text-base"></i>
+                <span class="text-[10px] font-semibold mt-0.5">ส่งออก/ตั้งค่า</span>
             </button>
         </div>
     </nav>
 
-    <!-- Mobile FAB (Hidden on Scan tab so it never covers buttons) -->
-    <button id="fabScanBtn" type="button" title="ไปหน้าสแกน" class="hidden lg:hidden fixed right-4 bottom-20 z-30 w-13 h-13 p-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center transition active:scale-95">
-        <i class="fa-solid fa-qrcode text-xl"></i>
-    </button>
-
-    <!-- Undo Snackbar -->
-    <div id="undoSnackbar" class="hidden fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3 text-xs border border-white/10">
+    <!-- Undo Bar -->
+    <div id="undoBar" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3">
         <span id="undoText">ลบรายการแล้ว</span>
-        <button id="undoBtn" type="button" class="text-amber-400 font-bold hover:underline">ย้อนกลับ</button>
+        <button id="undoBtn" type="button" class="text-emerald-400 font-bold hover:underline">ย้อนกลับ</button>
     </div>
 
-    <!-- Custom Modal -->
-    <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-sm w-full p-5 border border-slate-200 dark:border-slate-700">
-            <h3 id="modalTitle" class="text-base font-bold text-slate-800 dark:text-white mb-1.5">แจ้งเตือน</h3>
-            <p id="modalMessage" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line mb-4"></p>
-            <div class="flex justify-end gap-2">
-                <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200">ยกเลิก</button>
-                <button id="modalConfirmBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">ตกลง</button>
+    <!-- Modal Dialog -->
+    <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
+            <h3 id="modalTitle" class="text-base font-bold text-slate-800 dark:text-white">แจ้งเตือน</h3>
+            <p id="modalMessage" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 whitespace-pre-line leading-relaxed"></p>
+            <div class="flex justify-end gap-2 mt-4">
+                <button id="modalCancelBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition">ยกเลิก</button>
+                <button id="modalConfirmBtn" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">ตกลง</button>
             </div>
         </div>
     </div>
 
     <script>
-        // --- State ---
+        // --- Storage Keys ---
         const STORAGE_KEY = 'barcode_stock_items_v3';
         const MASTER_KEY = 'barcode_master_db_v3';
         const HISTORY_KEY = 'barcode_scan_history_v3';
+        const SNAPSHOT_KEY = 'barcode_stock_snapshot_v3';
         const SESSION_KEY = 'barcode_session_name_v3';
-        const SNAPSHOT_KEY = 'barcode_snapshot_before_clear_v3';
-        const THEME_KEY = 'barcode_theme_v3';
+        const BACKUP_TIME_KEY = 'barcode_last_backup_v3';
+        const DARK_KEY = 'barcode_dark_mode_v3';
 
+        // --- App State ---
         let stockItems = [];
         let masterDb = {};
         let scanHistory = [];
         let lastUpdatedCode = null;
-        let scanMode = 'add'; // 'add' | 'sub'
+        let scanMode = 1; // 1 = add, -1 = sub
         let multiplier = 1;
         let isCompactView = false;
+        let lastScanMap = {};
+        let undoData = null;
         let undoTimer = null;
-        let undoAction = null;
+        let wakeLock = null;
 
         // Camera State
         let html5QrCode = null;
         let isCameraRunning = false;
+        let isCameraPaused = false;
         let cameraList = [];
         let currentCamIdx = 0;
         let isTorchOn = false;
-        let zoomLevel = 1;
-        let lastScanMap = {};
-        let wakeLock = null;
 
-        // Realtime Sync State (PeerJS)
+        // Sync State (PeerJS)
         let peer = null;
         let syncRole = 'none'; // 'none' | 'host' | 'client'
         let activeConns = [];
         let hostConn = null;
 
-        // --- Safe Helpers ---
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function formatTime(isoOrMs) {
-            const d = new Date(isoOrMs || Date.now());
-            return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        }
-
-        function playBeep(isSub = false) {
-            try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.value = isSub ? 420 : 980;
-                gain.gain.value = 0.08;
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.08);
-            } catch (e) {}
-        }
-
-        // --- DOM Elements ---
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
-        const themeIcon = document.getElementById('themeIcon');
-        const sessionNameInput = document.getElementById('sessionNameInput');
-        const totalSkuCount = document.getElementById('totalSkuCount');
-        const totalQtyCount = document.getElementById('totalQtyCount');
+        // DOM Elements
+        const totalSkuEl = document.getElementById('totalSku');
+        const totalQtyEl = document.getElementById('totalQty');
+        const sessionNameDesktop = document.getElementById('sessionNameDesktop');
+        const sessionNameMobile = document.getElementById('sessionNameMobile');
+        const itemsContainer = document.getElementById('itemsContainer');
+        const historyList = document.getElementById('historyList');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const sortSelect = document.getElementById('sortSelect');
+        const viewToggleBtn = document.getElementById('viewToggleBtn');
+        const saveStatus = document.getElementById('saveStatus');
+        const toggleCameraBtn = document.getElementById('toggleCameraBtn');
+        const switchCamBtn = document.getElementById('switchCamBtn');
+        const torchBtn = document.getElementById('torchBtn');
         const modeAddBtn = document.getElementById('modeAddBtn');
         const modeSubBtn = document.getElementById('modeSubBtn');
         const customMultInput = document.getElementById('customMultInput');
         const multBadge = document.getElementById('multBadge');
+        const singleScanChk = document.getElementById('singleScanChk');
         const autoResetMultChk = document.getElementById('autoResetMultChk');
         const cooldownSelect = document.getElementById('cooldownSelect');
         const cameraViewport = document.getElementById('cameraViewport');
         const cameraPlaceholder = document.getElementById('cameraPlaceholder');
         const viewfinderOverlay = document.getElementById('viewfinderOverlay');
+        const resumeOverlay = document.getElementById('resumeOverlay');
+        const pausedCodeText = document.getElementById('pausedCodeText');
+        const resumeScanBtn = document.getElementById('resumeScanBtn');
         const scanToast = document.getElementById('scanToast');
-        const toastCode = document.getElementById('toastCode');
-        const toastDelta = document.getElementById('toastDelta');
-        const toastSub = document.getElementById('toastSub');
-        const toggleCameraBtn = document.getElementById('toggleCameraBtn');
-        const switchCamBtn = document.getElementById('switchCamBtn');
-        const torchBtn = document.getElementById('torchBtn');
-        const zoomBtn = document.getElementById('zoomBtn');
         const manualForm = document.getElementById('manualForm');
         const manualInput = document.getElementById('manualInput');
-        const historyContainer = document.getElementById('historyContainer');
-        const historyCount = document.getElementById('historyCount');
-        const searchInput = document.getElementById('searchInput');
-        const clearSearchBtn = document.getElementById('clearSearchBtn');
-        const sortSelect = document.getElementById('sortSelect');
-        const viewToggleBtn = document.getElementById('viewToggleBtn');
-        const viewToggleIcon = document.getElementById('viewToggleIcon');
-        const saveStatus = document.getElementById('saveStatus');
-        const filterCountLabel = document.getElementById('filterCountLabel');
-        const itemsContainer = document.getElementById('itemsContainer');
-        const backupStatusText = document.getElementById('backupStatusText');
-        const masterDbStatus = document.getElementById('masterDbStatus');
+        const darkModeBtn = document.getElementById('darkModeBtn');
+        const darkModeIcon = document.getElementById('darkModeIcon');
+        const fabScanBtn = document.getElementById('fabScanBtn');
 
         // Modal Elements
-        const customModal = document.getElementById('customModal');
+        const modalOverlay = document.getElementById('modalOverlay');
         const modalTitle = document.getElementById('modalTitle');
         const modalMessage = document.getElementById('modalMessage');
         const modalCancelBtn = document.getElementById('modalCancelBtn');
         const modalConfirmBtn = document.getElementById('modalConfirmBtn');
-        let modalOnConfirm = null;
+        let modalCallback = null;
 
-        function showModal(title, message, onConfirm, showCancel = true) {
+        function showModal(title, message, onConfirm = null, showCancel = true) {
             modalTitle.textContent = title;
             modalMessage.textContent = message;
-            modalOnConfirm = onConfirm;
+            modalCallback = onConfirm;
             modalCancelBtn.classList.toggle('hidden', !showCancel);
-            customModal.classList.remove('hidden');
+            modalOverlay.classList.remove('hidden');
         }
-        modalCancelBtn.addEventListener('click', () => customModal.classList.add('hidden'));
+        modalCancelBtn.addEventListener('click', () => modalOverlay.classList.add('hidden'));
         modalConfirmBtn.addEventListener('click', () => {
-            customModal.classList.add('hidden');
-            if (typeof modalOnConfirm === 'function') modalOnConfirm();
+            modalOverlay.classList.add('hidden');
+            if (typeof modalCallback === 'function') modalCallback();
         });
 
-        // --- Theme ---
-        function applyTheme(theme) {
-            const isDark = theme === 'dark';
-            document.documentElement.classList.toggle('dark', isDark);
-            themeIcon.className = isDark ? 'fa-solid fa-moon text-indigo-200 text-xs lg:text-sm' : 'fa-solid fa-sun text-amber-300 text-xs lg:text-sm';
-            try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+        // Sound feedback (Web Audio API)
+        function playBeep(isAdd = true) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = isAdd ? 'sine' : 'triangle';
+                osc.frequency.value = isAdd ? 920 : 380;
+                gain.gain.value = 0.08;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.09);
+            } catch (e) {}
         }
-        themeToggleBtn.addEventListener('click', () => {
-            applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+
+        function showToast(text, isAdd = true) {
+            scanToast.textContent = text;
+            scanToast.classList.remove('hidden');
+            cameraViewport.classList.remove('flash-green', 'flash-red');
+            void cameraViewport.offsetWidth;
+            cameraViewport.classList.add(isAdd ? 'flash-green' : 'flash-red');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => scanToast.classList.add('hidden'), 1800);
+        }
+
+        function triggerCountPop() {
+            [totalSkuEl, totalQtyEl].forEach(el => {
+                el.classList.remove('count-pop');
+                void el.offsetWidth;
+                el.classList.add('count-pop');
+            });
+        }
+
+        // Load / Save Data
+        function getSessionName() {
+            return (sessionNameDesktop.value || sessionNameMobile.value || '').trim();
+        }
+        function setSessionName(val) {
+            sessionNameDesktop.value = val || '';
+            sessionNameMobile.value = val || '';
+        }
+        sessionNameDesktop.addEventListener('input', () => {
+            sessionNameMobile.value = sessionNameDesktop.value;
+            localStorage.setItem(SESSION_KEY, sessionNameDesktop.value);
+        });
+        sessionNameMobile.addEventListener('input', () => {
+            sessionNameDesktop.value = sessionNameMobile.value;
+            localStorage.setItem(SESSION_KEY, sessionNameMobile.value);
         });
 
-        // --- Collapsible Sync Card (Mobile) ---
-        const toggleSyncCardBtn = document.getElementById('toggleSyncCardBtn');
-        const syncCardBody = document.getElementById('syncCardBody');
-        const syncChevron = document.getElementById('syncChevron');
-        toggleSyncCardBtn.addEventListener('click', () => {
-            if (window.innerWidth >= 1024) return;
-            syncCardBody.classList.toggle('hidden');
-            syncCardBody.classList.toggle('flex');
-            syncChevron.classList.toggle('rotate-180');
-        });
-
-        // --- Load & Save ---
         function loadData() {
             try {
-                const rawItems = localStorage.getItem(STORAGE_KEY);
-                if (rawItems) stockItems = JSON.parse(rawItems);
-                const rawMaster = localStorage.getItem(MASTER_KEY);
-                if (rawMaster) masterDb = JSON.parse(rawMaster);
-                const rawHist = localStorage.getItem(HISTORY_KEY);
-                if (rawHist) scanHistory = JSON.parse(rawHist);
-                const rawSession = localStorage.getItem(SESSION_KEY);
-                if (rawSession) sessionNameInput.value = rawSession;
-                const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
-                applyTheme(savedTheme);
-            } catch (e) {
-                console.error('Load error:', e);
+                stockItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                if (!Array.isArray(stockItems)) stockItems = [];
+            } catch (e) { stockItems = []; }
+            try {
+                masterDb = JSON.parse(localStorage.getItem(MASTER_KEY) || '{}');
+                if (!masterDb || typeof masterDb !== 'object') masterDb = {};
+            } catch (e) { masterDb = {}; }
+            try {
+                scanHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+                if (!Array.isArray(scanHistory)) scanHistory = [];
+            } catch (e) { scanHistory = []; }
+            setSessionName(localStorage.getItem(SESSION_KEY) || '');
+            updateBackupStatus();
+
+            if (localStorage.getItem(DARK_KEY) === '1') {
+                document.documentElement.classList.add('dark');
+                darkModeIcon.className = 'fa-solid fa-sun text-sm';
             }
-            updateMasterStatus();
-            renderHistory();
-            renderList();
         }
 
         function saveData() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
-                localStorage.setItem(HISTORY_KEY, JSON.stringify(scanHistory.slice(0, 20)));
-                localStorage.setItem(SESSION_KEY, sessionNameInput.value.trim());
-                saveStatus.textContent = `บันทึกล่าสุด ${formatTime(Date.now())}`;
+                localStorage.setItem(MASTER_KEY, JSON.stringify(masterDb));
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(scanHistory));
+                const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                saveStatus.textContent = `บันทึก ${nowStr} น.`;
             } catch (e) {}
         }
 
-        sessionNameInput.addEventListener('input', () => {
-            saveData();
-            broadcastFullSync();
-        });
-
-        function updateMasterStatus() {
-            masterDbStatus.textContent = `ฐานชื่อสินค้า: ${Object.keys(masterDb).length} รายการ`;
+        function updateBackupStatus() {
+            const t = localStorage.getItem(BACKUP_TIME_KEY);
+            const msg = t ? `แบคอัปล่าสุด: ${t}` : 'ยังไม่ได้สำรอง JSON';
+            const dEl = document.getElementById('backupStatusDesktop');
+            const mEl = document.getElementById('backupStatusMobile');
+            if (dEl) dEl.textContent = msg;
+            if (mEl) mEl.textContent = msg;
         }
 
-        // --- Multiplier & Mode ---
-        function setMultiplier(val) {
-            const n = Math.max(1, parseInt(val, 10) || 1);
-            multiplier = n;
-            document.querySelectorAll('.mult-btn').forEach(btn => {
-                const active = parseInt(btn.dataset.mult, 10) === n;
-                btn.className = active
-                    ? 'mult-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white'
-                    : 'mult-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
-            });
-            if (n > 1) {
-                multBadge.textContent = `โหมดยิงทีละ ${n} ชิ้น`;
-                multBadge.classList.remove('hidden');
-            } else {
-                multBadge.classList.add('hidden');
-            }
-        }
-        document.querySelectorAll('.mult-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                customMultInput.value = '';
-                setMultiplier(btn.dataset.mult);
-            });
-        });
-        customMultInput.addEventListener('input', () => {
-            if (customMultInput.value) setMultiplier(customMultInput.value);
-        });
-
-        modeAddBtn.addEventListener('click', () => {
-            scanMode = 'add';
-            modeAddBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-semibold bg-emerald-600 text-white shadow-xs transition';
-            modeSubBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-semibold text-slate-600 dark:text-slate-300 transition';
-        });
-        modeSubBtn.addEventListener('click', () => {
-            scanMode = 'sub';
-            modeSubBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-semibold bg-rose-600 text-white shadow-xs transition';
-            modeAddBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] lg:text-xs font-semibold text-slate-600 dark:text-slate-300 transition';
-        });
-
-        // --- Visual Effects ---
-        function triggerCountPop() {
-            [totalSkuCount, totalQtyCount].forEach(el => {
-                el.classList.remove('pop-anim');
-                void el.offsetWidth;
-                el.classList.add('pop-anim');
-            });
-        }
-        function triggerFlash(isSub) {
-            cameraViewport.classList.remove('flash-add', 'flash-sub');
-            void cameraViewport.offsetWidth;
-            cameraViewport.classList.add(isSub ? 'flash-sub' : 'flash-add');
-        }
-        let toastTimer = null;
-        function showToast(code, delta, currentQty, note) {
-            toastCode.textContent = code;
-            toastDelta.textContent = delta > 0 ? `+${delta}` : `${delta}`;
-            toastDelta.className = delta > 0
-                ? 'px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 font-bold shrink-0'
-                : 'px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 font-bold shrink-0';
-            toastSub.textContent = `${note ? note + ' • ' : ''}รวมปัจจุบัน ${currentQty} ชิ้น`;
-            scanToast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => scanToast.classList.add('hidden'), 2200);
-        }
-
-        // --- Core Stock Logic ---
+        // Core Add Barcode
         function addBarcode(rawCode, customDelta = null, fromRemote = false) {
             const code = String(rawCode || '').trim();
             if (!code) return;
-            const delta = customDelta !== null ? customDelta : (scanMode === 'sub' ? -multiplier : multiplier);
+            const delta = customDelta !== null ? Number(customDelta) : (scanMode * multiplier);
+            const now = new Date().toISOString();
+            const existing = stockItems.find(it => it.code === code);
+            let newQty = 0;
 
-            let idx = stockItems.findIndex(i => i.code === code);
-            let currentQty = 0;
-            let itemNote = '';
-            const now = Date.now();
-
-            if (idx !== -1) {
-                stockItems[idx].qty = Math.max(0, stockItems[idx].qty + delta);
-                stockItems[idx].updatedAt = now;
-                if (!stockItems[idx].note && masterDb[code]) stockItems[idx].note = masterDb[code];
-                currentQty = stockItems[idx].qty;
-                itemNote = stockItems[idx].note || '';
-            } else {
-                const startQty = Math.max(0, delta);
-                itemNote = masterDb[code] || '';
-                stockItems.unshift({ code, qty: startQty, note: itemNote, updatedAt: now });
-                currentQty = startQty;
+            if (existing) {
+                existing.qty = Math.max(0, Number(existing.qty || 0) + delta);
+                existing.updatedAt = now;
+                newQty = existing.qty;
+                if (existing.qty === 0 && delta < 0) {
+                    stockItems = stockItems.filter(it => it.code !== code);
+                }
+            } else if (delta > 0) {
+                stockItems.unshift({
+                    code,
+                    name: masterDb[code] || '',
+                    qty: delta,
+                    updatedAt: now
+                });
+                newQty = delta;
             }
 
             lastUpdatedCode = code;
-            scanHistory.unshift({ code, delta, time: now });
-            if (scanHistory.length > 20) scanHistory = scanHistory.slice(0, 20);
+            scanHistory.unshift({
+                code,
+                delta,
+                time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            });
+            if (scanHistory.length > 15) scanHistory = scanHistory.slice(0, 15);
 
-            playBeep(delta < 0);
-            triggerFlash(delta < 0);
+            playBeep(delta > 0);
+            if (navigator.vibrate) try { navigator.vibrate(45); } catch (e) {}
+            showToast(`${delta > 0 ? '+' : ''}${delta} | ${code} (รวม ${newQty})`, delta > 0);
             triggerCountPop();
-            showToast(code, delta, currentQty, itemNote);
 
             if (!fromRemote && autoResetMultChk.checked && multiplier !== 1) {
-                customMultInput.value = '';
                 setMultiplier(1);
             }
 
@@ -718,218 +691,222 @@
             renderList();
 
             if (!fromRemote) {
-                if (syncRole === 'client' && hostConn && hostConn.open) {
-                    hostConn.send({ type: 'SCAN', code, delta });
-                } else if (syncRole === 'host') {
-                    broadcastFullSync();
-                }
+                broadcastFullSync();
             }
         }
 
+        // Stock List Actions
         window.adjustQty = (code, delta) => {
-            addBarcode(code, delta, false);
+            const item = stockItems.find(it => it.code === code);
+            if (!item) return;
+            item.qty = Math.max(0, Number(item.qty || 0) + delta);
+            item.updatedAt = new Date().toISOString();
+            lastUpdatedCode = code;
+            if (item.qty === 0) {
+                stockItems = stockItems.filter(it => it.code !== code);
+            }
+            saveData();
+            renderList();
+            triggerCountPop();
+            broadcastFullSync();
         };
 
         window.editQty = (code) => {
-            const item = stockItems.find(i => i.code === code);
+            const item = stockItems.find(it => it.code === code);
             if (!item) return;
-            const input = prompt(`แก้ไขจำนวนสำหรับ ${code}:`, item.qty);
-            if (input === null) return;
-            const val = parseInt(input, 10);
-            if (!isNaN(val) && val >= 0) {
-                item.qty = val;
-                item.updatedAt = Date.now();
+            const val = prompt(`แก้ไขจำนวนสำหรับ ${code}:`, item.qty);
+            if (val === null) return;
+            const num = parseInt(val, 10);
+            if (!isNaN(num) && num >= 0) {
+                if (num === 0) {
+                    stockItems = stockItems.filter(it => it.code !== code);
+                } else {
+                    item.qty = num;
+                    item.updatedAt = new Date().toISOString();
+                }
                 lastUpdatedCode = code;
                 saveData();
                 renderList();
+                triggerCountPop();
                 broadcastFullSync();
             }
         };
 
-        window.updateNote = (code, val) => {
-            const item = stockItems.find(i => i.code === code);
+        window.editName = (code, val) => {
+            const item = stockItems.find(it => it.code === code);
             if (item) {
-                item.note = val.trim();
-                item.updatedAt = Date.now();
+                item.name = String(val || '').trim();
                 saveData();
                 broadcastFullSync();
             }
         };
 
-        window.deleteItem = (code) => {
-            const prev = [...stockItems];
-            stockItems = stockItems.filter(i => i.code !== code);
+        window.removeItem = (code) => {
+            const prev = JSON.stringify(stockItems);
+            stockItems = stockItems.filter(it => it.code !== code);
+            showUndo(`ลบ ${code} แล้ว`, prev);
             saveData();
             renderList();
             broadcastFullSync();
-            showUndo(`ลบ ${code} แล้ว`, () => {
-                stockItems = prev;
+        };
+
+        function showUndo(text, snapshotJson) {
+            undoData = snapshotJson;
+            document.getElementById('undoText').textContent = text;
+            document.getElementById('undoBar').classList.remove('hidden');
+            clearTimeout(undoTimer);
+            undoTimer = setTimeout(() => {
+                document.getElementById('undoBar').classList.add('hidden');
+                undoData = null;
+            }, 5000);
+        }
+        document.getElementById('undoBtn').addEventListener('click', () => {
+            if (!undoData) return;
+            try {
+                stockItems = JSON.parse(undoData);
                 saveData();
                 renderList();
                 broadcastFullSync();
-            });
-        };
-
-        function showUndo(text, fn) {
-            document.getElementById('undoText').textContent = text;
-            undoAction = fn;
-            const sb = document.getElementById('undoSnackbar');
-            sb.classList.remove('hidden');
-            clearTimeout(undoTimer);
-            undoTimer = setTimeout(() => sb.classList.add('hidden'), 5000);
-        }
-        document.getElementById('undoBtn').addEventListener('click', () => {
-            if (typeof undoAction === 'function') undoAction();
-            document.getElementById('undoSnackbar').classList.add('hidden');
+            } catch (e) {}
+            document.getElementById('undoBar').classList.add('hidden');
+            undoData = null;
         });
 
-        // --- Render ---
+        // Rendering
         function renderHistory() {
-            historyCount.textContent = `${scanHistory.length} รายการ`;
             if (scanHistory.length === 0) {
-                historyContainer.innerHTML = '<div class="text-slate-400 text-center py-3">ยังไม่มีประวัติการสแกน</div>';
+                historyList.innerHTML = '<div class="text-center py-2 text-slate-400">ยังไม่มีประวัติการสแกน</div>';
                 return;
             }
-            historyContainer.innerHTML = scanHistory.map(h => `
-                <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/50 rounded-lg px-2.5 py-1.5 border border-slate-100 dark:border-slate-700/50">
-                    <span class="font-mono font-medium text-slate-700 dark:text-slate-200 truncate">${escapeHtml(h.code)}</span>
+            historyList.innerHTML = scanHistory.map(h => `
+                <div class="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900/50">
+                    <span class="font-mono text-slate-700 dark:text-slate-200 truncate">${h.code}</span>
                     <div class="flex items-center gap-2 shrink-0">
-                        <span class="font-bold ${h.delta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${h.delta >= 0 ? '+' + h.delta : h.delta}</span>
-                        <span class="text-[10px] text-slate-400">${formatTime(h.time)}</span>
+                        <span class="font-bold ${h.delta > 0 ? 'text-emerald-600' : 'text-rose-500'}">${h.delta > 0 ? '+' : ''}${h.delta}</span>
+                        <span class="text-[10px] text-slate-400">${h.time}</span>
                     </div>
                 </div>
             `).join('');
         }
 
-        function getFilteredSortedItems() {
-            const q = searchInput.value.trim().toLowerCase();
-            let list = q
-                ? stockItems.filter(i => i.code.toLowerCase().includes(q) || (i.note || '').toLowerCase().includes(q))
-                : [...stockItems];
-
-            const mode = sortSelect.value;
-            if (mode === 'qty_desc') list.sort((a, b) => b.qty - a.qty);
-            else if (mode === 'code_asc') list.sort((a, b) => a.code.localeCompare(b.code));
-            else list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-            return list;
-        }
-
         function renderList() {
-            const totalSku = stockItems.length;
-            const totalQty = stockItems.reduce((sum, i) => sum + (Number(i.qty) || 0), 0);
-            totalSkuCount.textContent = totalSku.toLocaleString();
-            totalQtyCount.textContent = totalQty.toLocaleString();
+            const sku = stockItems.length;
+            const total = stockItems.reduce((sum, it) => sum + Number(it.qty || 0), 0);
+            totalSkuEl.textContent = sku.toLocaleString();
+            totalQtyEl.textContent = total.toLocaleString();
 
-            const filtered = getFilteredSortedItems();
-            const q = searchInput.value.trim();
+            const q = searchInput.value.trim().toLowerCase();
             clearSearchBtn.classList.toggle('hidden', !q);
-            filterCountLabel.textContent = q ? `พบ ${filtered.length} จาก ${totalSku} รายการ` : '';
+
+            let filtered = stockItems.filter(it =>
+                !q || it.code.toLowerCase().includes(q) || (it.name || '').toLowerCase().includes(q)
+            );
+
+            const sortVal = sortSelect.value;
+            if (sortVal === 'qtyDesc') {
+                filtered.sort((a, b) => Number(b.qty) - Number(a.qty));
+            } else if (sortVal === 'codeAsc') {
+                filtered.sort((a, b) => a.code.localeCompare(b.code));
+            } else {
+                filtered.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+            }
 
             if (filtered.length === 0) {
                 itemsContainer.innerHTML = `
                     <div class="text-center py-10 text-slate-400">
                         <i class="fa-solid fa-box-open text-3xl mb-2 opacity-60"></i>
-                        <div class="text-xs font-medium">${q ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีรายการสต็อก เริ่มสแกนหรือพิมพ์รหัสได้เลย'}</div>
+                        <div class="text-xs font-medium">${q ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีรายการสต็อก เริ่มสแกนได้เลยครับ'}</div>
                     </div>`;
                 return;
             }
 
-            if (isCompactView) {
-                itemsContainer.innerHTML = filtered.map((item, idx) => {
-                    const isLatest = item.code === lastUpdatedCode;
+            itemsContainer.innerHTML = filtered.map(item => {
+                const isLatest = item.code === lastUpdatedCode;
+                const safeCode = item.code.replace(/'/g, "\\'");
+                const safeName = (item.name || '').replace(/"/g, '&quot;');
+                if (isCompactView) {
                     return `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50/90 dark:bg-slate-900/50 border ${isLatest ? 'border-l-4 border-l-emerald-500 border-emerald-200 dark:border-emerald-700' : 'border-slate-200/70 dark:border-slate-700/60'}">
-                        <div class="min-w-0 flex-1 flex items-center gap-2">
-                            <span class="text-[10px] font-bold text-slate-400 w-5 shrink-0">#${idx + 1}</span>
-                            <div class="min-w-0">
-                                <div class="font-mono text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.code)}</div>
-                                ${item.note ? `<div class="text-[10px] text-slate-500 truncate">${escapeHtml(item.note)}</div>` : ''}
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="adjustQty('${escapeHtml(item.code)}', -1)" class="w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-xs font-bold">-</button>
-                            <button type="button" onclick="editQty('${escapeHtml(item.code)}')" class="min-w-[2.25rem] text-center font-bold text-sm text-indigo-600 dark:text-indigo-400">${item.qty}</button>
-                            <button type="button" onclick="adjustQty('${escapeHtml(item.code)}', 1)" class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold">+</button>
-                            <button type="button" onclick="deleteItem('${escapeHtml(item.code)}')" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 text-xs"><i class="fa-solid fa-trash-can"></i></button>
-                        </div>
-                    </div>`;
-                }).join('');
-            } else {
-                itemsContainer.innerHTML = filtered.map((item, idx) => {
-                    const isLatest = item.code === lastUpdatedCode;
-                    return `
-                    <div class="p-3 rounded-2xl bg-slate-50/80 dark:bg-slate-900/50 border ${isLatest ? 'border-l-4 border-l-emerald-500 border-emerald-200 dark:border-emerald-700' : 'border-slate-200/70 dark:border-slate-700/60'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isLatest ? 'border-emerald-400 bg-emerald-50/40 dark:bg-emerald-500/10' : 'border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900/40'}">
                         <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-bold bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded">#${idx + 1}</span>
-                                <span class="font-mono text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.code)}</span>
-                            </div>
-                            <input type="text" value="${escapeHtml(item.note || '')}" onchange="updateNote('${escapeHtml(item.code)}', this.value)" placeholder="+ แตะเพื่อเพิ่มชื่อสินค้า / หมายเหตุ" class="mt-1.5 w-full bg-transparent text-xs text-slate-600 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:border-b focus:border-indigo-400">
+                            <div class="font-mono text-xs font-bold truncate">${item.code}</div>
+                            <div class="text-[10px] text-slate-400 truncate">${item.name || 'ไม่มีชื่อสินค้า'}</div>
                         </div>
-                        <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-                            <div class="flex items-center gap-1.5 bg-white dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700">
-                                <button type="button" onclick="adjustQty('${escapeHtml(item.code)}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-sm font-bold transition active:scale-95">-</button>
-                                <button type="button" onclick="editQty('${escapeHtml(item.code)}')" class="min-w-[2.75rem] text-center text-base font-bold text-indigo-600 dark:text-indigo-400" title="แตะเพื่อพิมพ์ตัวเลข">${item.qty}</button>
-                                <button type="button" onclick="adjustQty('${escapeHtml(item.code)}', 1)" class="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition active:scale-95">+</button>
-                            </div>
-                            <button type="button" onclick="deleteItem('${escapeHtml(item.code)}')" title="ลบรายการ" class="w-8 h-8 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="adjustQty('${safeCode}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold hover:bg-rose-100">-</button>
+                            <button type="button" onclick="editQty('${safeCode}')" class="min-w-[34px] px-1.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${item.qty}</button>
+                            <button type="button" onclick="adjustQty('${safeCode}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold hover:bg-emerald-100">+</button>
+                            <button type="button" onclick="removeItem('${safeCode}')" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
                         </div>
                     </div>`;
-                }).join('');
-            }
+                }
+                return `
+                <div class="p-3 rounded-2xl border ${isLatest ? 'border-l-4 border-l-emerald-500 border-emerald-200 bg-emerald-50/30 dark:bg-emerald-500/10' : 'border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900/40'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-sm font-bold text-slate-800 dark:text-white truncate">${item.code}</span>
+                            ${isLatest ? '<span class="text-[9px] font-bold bg-emerald-500 text-white px-1.5 py-0.5 rounded-full">ล่าสุด</span>' : ''}
+                        </div>
+                        <input type="text" value="${safeName}" onchange="editName('${safeCode}', this.value)" placeholder="แตะเพื่อเพิ่มชื่อสินค้า / หมายเหตุ..." class="w-full mt-1 bg-transparent border-b border-dashed border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 focus:outline-none focus:border-indigo-500 py-0.5">
+                    </div>
+                    <div class="flex items-center justify-end gap-1.5 shrink-0">
+                        <button type="button" onclick="adjustQty('${safeCode}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 dark:bg-slate-700 dark:hover:bg-rose-500/20 text-slate-700 dark:text-slate-200 font-bold text-sm transition active:scale-95">-</button>
+                        <button type="button" onclick="editQty('${safeCode}')" title="แตะเพื่อแก้จำนวน" class="min-w-[44px] h-8 px-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold text-sm border border-indigo-200/60 dark:border-indigo-500/30">${item.qty}</button>
+                        <button type="button" onclick="adjustQty('${safeCode}', 1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-emerald-100 dark:bg-slate-700 dark:hover:bg-emerald-500/20 text-slate-700 dark:text-slate-200 font-bold text-sm transition active:scale-95">+</button>
+                        <button type="button" onclick="removeItem('${safeCode}')" class="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition ml-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
         }
 
-        // --- Events ---
-        manualForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const val = manualInput.value.trim();
-            if (!val) return;
-            addBarcode(val);
-            manualInput.value = '';
-            manualInput.focus();
-        });
-
+        // Controls
         searchInput.addEventListener('input', renderList);
-        clearSearchBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            renderList();
-            searchInput.focus();
-        });
+        clearSearchBtn.addEventListener('click', () => { searchInput.value = ''; renderList(); });
         sortSelect.addEventListener('change', renderList);
         viewToggleBtn.addEventListener('click', () => {
             isCompactView = !isCompactView;
-            viewToggleIcon.className = isCompactView ? 'fa-solid fa-grip text-xs' : 'fa-solid fa-list text-xs';
+            viewToggleBtn.querySelector('span').textContent = isCompactView ? 'การ์ด' : 'กระชับ';
             renderList();
         });
 
-        // Mobile Tabs & Smart FAB visibility
-        const tabScan = document.getElementById('tabScan');
-        const tabList = document.getElementById('tabList');
-        const tabExport = document.getElementById('tabExport');
-        const navTabs = document.querySelectorAll('.nav-tab');
-        const fabScanBtn = document.getElementById('fabScanBtn');
-        function switchTab(name) {
-            if (window.innerWidth >= 1024) return;
-            tabScan.classList.toggle('hidden', name !== 'scan');
-            tabList.classList.toggle('hidden', name !== 'list');
-            tabExport.classList.toggle('hidden', name !== 'export');
-            fabScanBtn.classList.toggle('hidden', name === 'scan');
-            navTabs.forEach(btn => {
-                const active = btn.dataset.tab === name;
-                btn.className = active
-                    ? 'nav-tab flex flex-col items-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-500/15 font-semibold text-[11px]'
-                    : 'nav-tab flex flex-col items-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-medium text-[11px]';
-            });
-        }
-        navTabs.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-        fabScanBtn.addEventListener('click', () => {
-            switchTab('scan');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        modeAddBtn.addEventListener('click', () => {
+            scanMode = 1;
+            modeAddBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm transition';
+            modeSubBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition';
+        });
+        modeSubBtn.addEventListener('click', () => {
+            scanMode = -1;
+            modeSubBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-rose-600 text-white shadow-sm transition';
+            modeAddBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition';
         });
 
-        // --- Camera ---
+        function setMultiplier(val) {
+            multiplier = Math.max(1, parseInt(val, 10) || 1);
+            customMultInput.value = multiplier;
+            document.querySelectorAll('.mult-btn').forEach(btn => {
+                const active = Number(btn.dataset.mult) === multiplier;
+                btn.className = active
+                    ? 'mult-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white'
+                    : 'mult-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200';
+            });
+            multBadge.textContent = `โหมดยิงทีละ ${multiplier} ชิ้น`;
+            multBadge.classList.toggle('hidden', multiplier <= 1);
+        }
+        document.querySelectorAll('.mult-btn').forEach(btn => {
+            btn.addEventListener('click', () => setMultiplier(btn.dataset.mult));
+        });
+        customMultInput.addEventListener('change', () => setMultiplier(customMultInput.value));
+
+        manualForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = manualInput.value.trim();
+            if (val) {
+                addBarcode(val);
+                manualInput.value = '';
+                manualInput.focus();
+            }
+        });
+
+        // Wake Lock
         async function requestWakeLock() {
             try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
         }
@@ -937,9 +914,10 @@
             try { if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (e) {}
         }
 
+        // Camera Functions
         async function startCamera() {
             if (typeof Html5Qrcode === 'undefined') {
-                showModal('โหลดระบบสแกนไม่สำเร็จ', 'กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้าเว็บครับ', null, false);
+                showModal('โหลดระบบสแกนไม่สำเร็จ', 'ไม่พบไลบรารีกล้อง กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้าเว็บครับ', null, false);
                 return;
             }
             try {
@@ -948,48 +926,65 @@
                     ? { deviceId: { exact: cameraList[currentCamIdx].id } }
                     : { facingMode: 'environment' };
 
+                const formats = (typeof Html5QrcodeSupportedFormats !== 'undefined') ? [
+                    Html5QrcodeSupportedFormats.QR_CODE,
+                    Html5QrcodeSupportedFormats.EAN_13,
+                    Html5QrcodeSupportedFormats.EAN_8,
+                    Html5QrcodeSupportedFormats.CODE_128,
+                    Html5QrcodeSupportedFormats.CODE_39,
+                    Html5QrcodeSupportedFormats.UPC_A,
+                    Html5QrcodeSupportedFormats.UPC_E,
+                    Html5QrcodeSupportedFormats.ITF
+                ] : undefined;
+
                 await html5QrCode.start(
                     camConfig,
                     {
-                        fps: 15,
-                        qrbox: (viewfinderWidth, viewfinderHeight) => {
-                            const w = Math.max(160, Math.floor((viewfinderWidth || 300) * 0.85));
-                            const h = Math.max(110, Math.floor((viewfinderHeight || 220) * 0.6));
-                            return { width: Math.min(w, viewfinderWidth || 300), height: Math.min(h, viewfinderHeight || 220) };
+                        fps: 12,
+                        qrbox: (vw, vh) => {
+                            const w = Math.max(180, Math.floor((vw || 320) * 0.8));
+                            const h = Math.max(120, Math.floor((vh || 260) * 0.55));
+                            return { width: w, height: h };
                         },
-                        formatsToSupport: typeof Html5QrcodeSupportedFormats !== 'undefined' ? [
-                            Html5QrcodeSupportedFormats.QR_CODE,
-                            Html5QrcodeSupportedFormats.EAN_13,
-                            Html5QrcodeSupportedFormats.EAN_8,
-                            Html5QrcodeSupportedFormats.CODE_128,
-                            Html5QrcodeSupportedFormats.CODE_39,
-                            Html5QrcodeSupportedFormats.UPC_A,
-                            Html5QrcodeSupportedFormats.UPC_E,
-                            Html5QrcodeSupportedFormats.ITF
-                        ] : undefined
+                        ...(formats ? { formatsToSupport: formats } : {})
                     },
                     (decodedText) => {
+                        if (isCameraPaused) return;
                         const now = Date.now();
                         const cd = parseInt(cooldownSelect.value, 10) || 1200;
-                        if (lastScanMap[decodedText] && now - lastScanMap[decodedText] < cd) return;
+                        if (!singleScanChk.checked && lastScanMap[decodedText] && now - lastScanMap[decodedText] < cd) return;
                         lastScanMap[decodedText] = now;
                         addBarcode(decodedText);
+
+                        if (singleScanChk.checked && html5QrCode && isCameraRunning) {
+                            try {
+                                html5QrCode.pause(true);
+                                isCameraPaused = true;
+                                pausedCodeText.textContent = `สแกนแล้ว: ${decodedText}`;
+                                viewfinderOverlay.classList.add('hidden');
+                                resumeOverlay.classList.remove('hidden');
+                            } catch (e) {}
+                        }
                     },
                     () => {}
                 );
+
                 isCameraRunning = true;
+                isCameraPaused = false;
                 cameraPlaceholder.classList.add('hidden');
+                resumeOverlay.classList.add('hidden');
                 viewfinderOverlay.classList.remove('hidden');
                 toggleCameraBtn.innerHTML = '<i class="fa-solid fa-stop"></i> <span>ปิดกล้อง</span>';
                 toggleCameraBtn.classList.replace('bg-indigo-600', 'bg-rose-600');
                 toggleCameraBtn.classList.replace('hover:bg-indigo-700', 'hover:bg-rose-700');
                 requestWakeLock();
+
                 if (cameraList.length === 0) {
                     Html5Qrcode.getCameras().then(cams => { cameraList = cams || []; }).catch(() => {});
                 }
             } catch (err) {
-                const detail = err && err.message ? `\n(${err.message})` : '';
-                showModal('เปิดกล้องไม่สำเร็จ', `กรุณาอนุญาตสิทธิ์การใช้กล้อง หรือลองเปิดผ่านลิงก์ HTTPS ครับ${detail}`, null, false);
+                const msg = err && err.message ? `\n(${err.message})` : '';
+                showModal('เปิดกล้องไม่สำเร็จ', `กรุณาอนุญาตสิทธิ์การใช้กล้อง หรือลองเปิดผ่านลิงก์ HTTPS ครับ${msg}`, null, false);
             }
         }
 
@@ -998,8 +993,11 @@
                 try { await html5QrCode.stop(); } catch (e) {}
             }
             isCameraRunning = false;
+            isCameraPaused = false;
+            isTorchOn = false;
             cameraPlaceholder.classList.remove('hidden');
             viewfinderOverlay.classList.add('hidden');
+            resumeOverlay.classList.add('hidden');
             toggleCameraBtn.innerHTML = '<i class="fa-solid fa-camera"></i> <span>เปิดกล้อง</span>';
             toggleCameraBtn.classList.replace('bg-rose-600', 'bg-indigo-600');
             toggleCameraBtn.classList.replace('hover:bg-rose-700', 'hover:bg-indigo-700');
@@ -1007,7 +1005,18 @@
         }
 
         toggleCameraBtn.addEventListener('click', () => isCameraRunning ? stopCamera() : startCamera());
+        resumeScanBtn.addEventListener('click', () => {
+            if (html5QrCode && isCameraRunning && isCameraPaused) {
+                try { html5QrCode.resume(); } catch (e) {}
+                isCameraPaused = false;
+                resumeOverlay.classList.add('hidden');
+                viewfinderOverlay.classList.remove('hidden');
+            }
+        });
         switchCamBtn.addEventListener('click', async () => {
+            if (cameraList.length < 2) {
+                try { cameraList = await Html5Qrcode.getCameras(); } catch (e) {}
+            }
             if (cameraList.length < 2) return;
             currentCamIdx = (currentCamIdx + 1) % cameraList.length;
             if (isCameraRunning) { await stopCamera(); await startCamera(); }
@@ -1018,19 +1027,65 @@
                 isTorchOn = !isTorchOn;
                 await html5QrCode.applyVideoConstraints({ advanced: [{ torch: isTorchOn }] });
                 torchBtn.classList.toggle('bg-amber-400', isTorchOn);
-            } catch (e) {}
-        });
-        zoomBtn.addEventListener('click', async () => {
-            zoomLevel = zoomLevel === 1 ? 2 : 1;
-            zoomBtn.textContent = `${zoomLevel}x`;
-            if (!html5QrCode || !isCameraRunning) return;
-            try { await html5QrCode.applyVideoConstraints({ advanced: [{ zoom: zoomLevel }] }); } catch (e) {}
+                torchBtn.classList.toggle('text-slate-900', isTorchOn);
+            } catch (e) { isTorchOn = false; }
         });
 
-        // --- Realtime Sync (PeerJS) ---
+        // Mobile Tabs
+        const navBtns = document.querySelectorAll('.nav-btn');
+        function switchTab(tab) {
+            const tabScan = document.getElementById('tabScan');
+            const tabList = document.getElementById('tabList');
+            const tabExport = document.getElementById('tabExport');
+            if (window.innerWidth >= 1024) {
+                tabScan.classList.remove('hidden');
+                tabList.classList.remove('hidden');
+                tabExport.classList.remove('hidden');
+                fabScanBtn.classList.add('hidden');
+                return;
+            }
+            tabScan.classList.toggle('hidden', tab !== 'scan');
+            tabList.classList.toggle('hidden', tab !== 'list');
+            tabExport.classList.toggle('hidden', tab !== 'export');
+            fabScanBtn.classList.toggle('hidden', tab === 'scan');
+
+            navBtns.forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = active
+                    ? 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-500/15'
+                    : 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400';
+            });
+        }
+        navBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+        fabScanBtn.addEventListener('click', () => {
+            switchTab('scan');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        window.addEventListener('resize', () => { if (window.innerWidth >= 1024) switchTab('scan'); });
+
+        // Collapsible Sync Card on Mobile
+        const toggleSyncPanelBtn = document.getElementById('toggleSyncPanelBtn');
+        const syncPanelBody = document.getElementById('syncPanelBody');
+        const syncChevron = document.getElementById('syncChevron');
+        toggleSyncPanelBtn.addEventListener('click', () => {
+            if (window.innerWidth >= 1024) return;
+            syncPanelBody.classList.toggle('hidden');
+            syncChevron.classList.toggle('rotate-180');
+        });
+
+        // Dark Mode
+        darkModeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(DARK_KEY, isDark ? '1' : '0');
+            darkModeIcon.className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+        });
+
+        // --- Two-Way Realtime Sync (PeerJS) ---
         const syncDot = document.getElementById('syncDot');
         const syncLabel = document.getElementById('syncLabel');
         const syncCardStatus = document.getElementById('syncCardStatus');
+        const disconnectSyncBtn = document.getElementById('disconnectSyncBtn');
+
         function setSyncUI(text, connected) {
             syncLabel.textContent = text;
             syncCardStatus.textContent = text;
@@ -1038,7 +1093,21 @@
             syncCardStatus.className = connected
                 ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                 : 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300';
+            disconnectSyncBtn.classList.toggle('hidden', syncRole === 'none');
         }
+
+        function disconnectSync() {
+            try {
+                if (hostConn) { hostConn.close(); hostConn = null; }
+                activeConns.forEach(c => { try { c.close(); } catch (e) {} });
+                activeConns = [];
+                if (peer) { peer.destroy(); peer = null; }
+            } catch (e) {}
+            syncRole = 'none';
+            document.getElementById('hostQrArea').classList.add('hidden');
+            setSyncUI('ออฟไลน์', false);
+        }
+        disconnectSyncBtn.addEventListener('click', disconnectSync);
 
         function broadcastFullSync() {
             const payload = {
@@ -1046,53 +1115,58 @@
                 stockItems,
                 scanHistory,
                 lastUpdatedCode,
-                sessionName: sessionNameInput.value.trim()
+                sessionName: getSessionName()
             };
             if (syncRole === 'host') {
-                activeConns.forEach(c => { if (c && c.open) c.send(payload); });
+                activeConns.forEach(c => { if (c && c.open) try { c.send(payload); } catch (e) {} });
             } else if (syncRole === 'client' && hostConn && hostConn.open) {
-                hostConn.send(payload);
+                try { hostConn.send(payload); } catch (e) {}
             }
         }
 
         function handleSyncPayload(payload, sourceConn = null) {
-            if (!payload) return;
-            if (payload.type === 'SCAN') {
-                addBarcode(payload.code, payload.delta, true);
-                if (syncRole === 'host') broadcastFullSync();
-            } else if (payload.type === 'FULL_SYNC') {
-                if (Array.isArray(payload.stockItems)) stockItems = payload.stockItems;
-                if (Array.isArray(payload.scanHistory)) scanHistory = payload.scanHistory;
-                if (payload.lastUpdatedCode !== undefined) lastUpdatedCode = payload.lastUpdatedCode;
-                if (typeof payload.sessionName === 'string') sessionNameInput.value = payload.sessionName;
-                saveData();
-                renderHistory();
-                renderList();
-                triggerCountPop();
-                if (syncRole === 'host') {
-                    activeConns.forEach(c => { if (c !== sourceConn && c.open) c.send(payload); });
-                }
+            if (!payload || payload.type !== 'FULL_SYNC') return;
+            if (Array.isArray(payload.stockItems)) stockItems = payload.stockItems;
+            if (Array.isArray(payload.scanHistory)) scanHistory = payload.scanHistory;
+            if (payload.lastUpdatedCode !== undefined) lastUpdatedCode = payload.lastUpdatedCode;
+            if (typeof payload.sessionName === 'string') setSessionName(payload.sessionName);
+            saveData();
+            renderHistory();
+            renderList();
+            triggerCountPop();
+            if (syncRole === 'host') {
+                activeConns.forEach(c => { if (c !== sourceConn && c.open) try { c.send(payload); } catch (e) {} });
             }
         }
 
-        document.getElementById('createHostBtn').addEventListener('click', () => {
+        function genRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let out = '';
+            for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+            return out;
+        }
+
+        document.getElementById('createRoomBtn').addEventListener('click', () => {
             if (typeof Peer === 'undefined') {
-                showModal('ไม่สามารถเชื่อมต่อได้', 'ไม่พบไลบรารี PeerJS กรุณาตรวจสอบอินเทอร์เน็ตครับ', null, false);
+                showModal('ไม่สามารถเปิดห้องได้', 'ไม่พบไลบรารี PeerJS กรุณาตรวจสอบอินเทอร์เน็ตครับ', null, false);
                 return;
             }
-            const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+            disconnectSync();
+            const code = genRoomCode();
             try {
-                if (peer) peer.destroy();
                 peer = new Peer('stock-sync-' + code);
+                setSyncUI('กำลังเปิดห้อง...', false);
                 peer.on('open', () => {
                     syncRole = 'host';
+                    setSyncUI(`ห้อง ${code}`, true);
                     document.getElementById('hostRoomCode').textContent = code;
                     document.getElementById('hostQrArea').classList.remove('hidden');
-                    const qrEl = document.getElementById('qrCanvas');
-                    qrEl.innerHTML = '';
-                    const url = `${location.origin}${location.pathname}?room=${code}`;
-                    if (typeof QRCode !== 'undefined') new QRCode(qrEl, { text: url, width: 132, height: 132 });
-                    setSyncUI(`เปิดห้อง ${code}`, true);
+                    const qrBox = document.getElementById('qrcodeContainer');
+                    qrBox.innerHTML = '';
+                    if (typeof QRCode !== 'undefined') {
+                        const joinUrl = `${location.origin}${location.pathname}?room=${code}`;
+                        new QRCode(qrBox, { text: joinUrl, width: 140, height: 140 });
+                    }
                 });
                 peer.on('connection', (conn) => {
                     activeConns.push(conn);
@@ -1103,50 +1177,81 @@
                             stockItems,
                             scanHistory,
                             lastUpdatedCode,
-                            sessionName: sessionNameInput.value.trim()
+                            sessionName: getSessionName()
                         });
                     });
                     conn.on('data', (payload) => handleSyncPayload(payload, conn));
                     conn.on('close', () => {
                         activeConns = activeConns.filter(c => c !== conn);
-                        setSyncUI(activeConns.length ? `เชื่อมแล้ว (${activeConns.length})` : `รอการเชื่อมต่อ`, activeConns.length > 0);
+                        setSyncUI(activeConns.length ? `เชื่อมแล้ว (${activeConns.length} เครื่อง)` : `ห้อง ${code}`, true);
                     });
                 });
-                peer.on('error', () => setSyncUI('เกิดข้อผิดพลาด', false));
-            } catch (e) {}
+                peer.on('error', (err) => {
+                    setSyncUI('เปิดห้องไม่สำเร็จ', false);
+                    showModal('เปิดห้องไม่สำเร็จ', `เกิดข้อผิดพลาด (${err && err.type ? err.type : 'error'})`, null, false);
+                });
+            } catch (e) { setSyncUI('เกิดข้อผิดพลาด', false); }
+        });
+
+        document.getElementById('copyRoomCodeBtn').addEventListener('click', () => {
+            const code = document.getElementById('hostRoomCode').textContent.trim();
+            if (!code || code === '------') return;
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(`คัดลอกรหัสห้อง ${code} แล้ว`, true);
         });
 
         function joinRoom(roomCode) {
-            const code = String(roomCode || '').trim().toUpperCase();
-            if (!code || typeof Peer === 'undefined') return;
+            const code = String(roomCode || '').replace(/\s+/g, '').toUpperCase();
+            if (!code || code.length < 4) {
+                showModal('รหัสห้องไม่ถูกต้อง', 'กรุณากรอกรหัสห้อง 6 หลักที่แสดงบนหน้าจอคอมครับ', null, false);
+                return;
+            }
+            if (typeof Peer === 'undefined') {
+                showModal('ไม่สามารถเชื่อมต่อได้', 'ไม่พบไลบรารี PeerJS กรุณาตรวจสอบอินเทอร์เน็ตครับ', null, false);
+                return;
+            }
+            disconnectSync();
+            setSyncUI(`กำลังเชื่อม ${code}...`, false);
             try {
-                if (peer) peer.destroy();
                 peer = new Peer();
+                let opened = false;
                 peer.on('open', () => {
-                    hostConn = peer.connect('stock-sync-' + code);
+                    hostConn = peer.connect('stock-sync-' + code, { reliable: true });
+                    const timer = setTimeout(() => {
+                        if (!opened) {
+                            setSyncUI('หมดเวลาเชื่อมต่อ', false);
+                            showModal('หาห้องไม่พบ', `ไม่สามารถเชื่อมต่อห้อง ${code} ได้\nกรุณาตรวจสอบว่าคอมยังเปิดห้องอยู่และรหัสตรงกันครับ`, null, false);
+                        }
+                    }, 8000);
                     hostConn.on('open', () => {
+                        opened = true;
+                        clearTimeout(timer);
                         syncRole = 'client';
                         setSyncUI(`เชื่อมห้อง ${code}`, true);
                         showModal('เชื่อมต่อสำเร็จ!', `จับคู่กับคอมพิวเตอร์ห้อง ${code} เรียบร้อยแล้ว\nข้อมูลจะซิงก์แบบเรียลไทม์ทั้ง 2 ฝั่งครับ`, null, false);
                     });
                     hostConn.on('data', (payload) => handleSyncPayload(payload, hostConn));
-                    hostConn.on('close', () => { syncRole = 'none'; hostConn = null; setSyncUI('หลุดการเชื่อมต่อ', false); });
+                    hostConn.on('close', () => {
+                        syncRole = 'none';
+                        hostConn = null;
+                        setSyncUI('หลุดการเชื่อมต่อ', false);
+                    });
                 });
-                peer.on('error', () => setSyncUI('หาห้องไม่พบ', false));
-            } catch (e) {}
+                peer.on('error', (err) => {
+                    setSyncUI('หาห้องไม่พบ', false);
+                    showModal('เชื่อมต่อไม่สำเร็จ', `ไม่พบห้อง ${code} (${err && err.type ? err.type : 'error'})`, null, false);
+                });
+            } catch (e) { setSyncUI('เกิดข้อผิดพลาด', false); }
         }
         document.getElementById('joinRoomBtn').addEventListener('click', () => joinRoom(document.getElementById('joinRoomInput').value));
 
-        // --- Export & Backup ---
-        function buildCsvContent() {
-            const rows = [['รหัสบาร์โค้ด', 'ชื่อสินค้า/หมายเหตุ', 'จำนวน', 'อัปเดตล่าสุด']];
-            stockItems.forEach(i => rows.push([i.code, i.note || '', i.qty, formatTime(i.updatedAt)]));
-            const totalQty = stockItems.reduce((s, i) => s + (Number(i.qty) || 0), 0);
-            rows.push(['รวมทั้งหมด', `${stockItems.length} SKU`, totalQty, '']);
-            return '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-        }
-
-        function downloadFile(content, filename, mime) {
+        // --- Export / Import ---
+        function downloadBlob(content, filename, mime) {
             const blob = new Blob([content], { type: mime });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1156,59 +1261,67 @@
             URL.revokeObjectURL(url);
         }
 
-        function copyTextFallback(text, okMsg) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            document.body.removeChild(ta);
-            showModal('คัดลอกแล้ว', okMsg, null, false);
+        function buildCsvContent() {
+            const rows = [['รหัสบาร์โค้ด', 'ชื่อสินค้า', 'จำนวน', 'อัปเดตล่าสุด']];
+            stockItems.forEach(it => rows.push([it.code, (it.name || '').replace(/,/g, ' '), it.qty, it.updatedAt || '']));
+            return '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
         }
 
         document.getElementById('exportCsvBtn').addEventListener('click', () => {
-            downloadFile(buildCsvContent(), `stock_${Date.now()}.csv`, 'text/csv;charset=utf-8;');
+            if (!stockItems.length) return showModal('ไม่มีข้อมูล', 'ยังไม่มีรายการสต็อกให้ส่งออกครับ', null, false);
+            const name = (getSessionName() || 'stock').replace(/\s+/g, '_');
+            downloadBlob(buildCsvContent(), `${name}_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
         });
-        document.getElementById('copyExcelBtn').addEventListener('click', () => {
-            const lines = ['รหัสบาร์โค้ด\tชื่อสินค้า\tจำนวน\tอัปเดตล่าสุด'];
-            stockItems.forEach(i => lines.push(`${i.code}\t${i.note || ''}\t${i.qty}\t${formatTime(i.updatedAt)}`));
-            copyTextFallback(lines.join('\n'), 'นำไปกด Ctrl+V วางใน Excel หรือ Google Sheets ได้เลยครับ');
+
+        document.getElementById('copyTsvBtn').addEventListener('click', () => {
+            if (!stockItems.length) return showModal('ไม่มีข้อมูล', 'ยังไม่มีรายการสต็อกให้คัดลอกครับ', null, false);
+            const lines = ['รหัสบาร์โค้ด\tชื่อสินค้า\tจำนวน'];
+            stockItems.forEach(it => lines.push(`${it.code}\t${it.name || ''}\t${it.qty}`));
+            const ta = document.createElement('textarea');
+            ta.value = lines.join('\n');
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showModal('คัดลอกแล้ว!', 'นำไปกด Ctrl+V วางใน Excel หรือ Google Sheets ได้ทันทีครับ', null, false);
         });
+
         document.getElementById('copyLineBtn').addEventListener('click', () => {
-            const title = sessionNameInput.value.trim() || 'สรุปรายการนับสต็อก';
-            const totalQty = stockItems.reduce((s, i) => s + (Number(i.qty) || 0), 0);
-            const lines = [`📦 ${title}`, `ทั้งหมด ${stockItems.length} รายการ | รวม ${totalQty} ชิ้น`, '-------------------'];
-            stockItems.forEach((i, idx) => lines.push(`${idx + 1}. ${i.code}${i.note ? ' (' + i.note + ')' : ''} : ${i.qty}`));
-            copyTextFallback(lines.join('\n'), 'คัดลอกข้อความสรุปสำหรับส่ง LINE เรียบร้อยครับ');
+            if (!stockItems.length) return showModal('ไม่มีข้อมูล', 'ยังไม่มีรายการสต็อกครับ', null, false);
+            const total = stockItems.reduce((s, it) => s + Number(it.qty || 0), 0);
+            const header = `สรุปนับสต็อก${getSessionName() ? ' (' + getSessionName() + ')' : ''}\nรวม ${stockItems.length} รายการ | ${total} ชิ้น\n----------------`;
+            const body = stockItems.map((it, i) => `${i + 1}. ${it.code}${it.name ? ' - ' + it.name : ''} : ${it.qty} ชิ้น`).join('\n');
+            const ta = document.createElement('textarea');
+            ta.value = `${header}\n${body}`;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showModal('คัดลอกสรุปแล้ว!', 'นำไปกดวางส่งเข้า LINE ได้เลยครับ', null, false);
         });
+
         document.getElementById('shareCsvBtn').addEventListener('click', async () => {
-            const csv = buildCsvContent();
-            const file = new File([csv], 'stock_report.csv', { type: 'text/csv' });
-            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-                try { await navigator.share({ files: [file], title: 'รายงานสต็อก' }); } catch (e) {}
-            } else {
-                downloadFile(csv, `stock_${Date.now()}.csv`, 'text/csv;charset=utf-8;');
-            }
+            if (!stockItems.length) return showModal('ไม่มีข้อมูล', 'ยังไม่มีรายการสต็อกครับ', null, false);
+            try {
+                const file = new File([buildCsvContent()], 'stock.csv', { type: 'text/csv' });
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ title: 'สรุปรายการสต็อก', files: [file] });
+                } else {
+                    downloadBlob(buildCsvContent(), 'stock.csv', 'text/csv;charset=utf-8;');
+                }
+            } catch (e) {}
         });
-        document.getElementById('printReportBtn').addEventListener('click', () => {
-            const win = window.open('', '_blank');
-            if (!win) return;
-            const rows = stockItems.map((i, idx) => `<tr><td>${idx + 1}</td><td>${escapeHtml(i.code)}</td><td>${escapeHtml(i.note || '-')}</td><td style="text-align:right">${i.qty}</td></tr>`).join('');
-            win.document.write(`<html><head><title>รายงานสต็อก</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:6px 8px;font-size:12px}</style></head><body><h2>${escapeHtml(sessionNameInput.value.trim() || 'รายงานนับสต็อก')}</h2><table><thead><tr><th>#</th><th>รหัส</th><th>ชื่อสินค้า</th><th>จำนวน</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
-            win.document.close();
-            win.print();
+
+        document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+        document.getElementById('backupJsonBtn').addEventListener('click', () => {
+            const payload = { version: '3.3.4', exportedAt: new Date().toISOString(), sessionName: getSessionName(), stockItems, masterDb, scanHistory };
+            downloadBlob(JSON.stringify(payload, null, 2), `stock_backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+            const t = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+            localStorage.setItem(BACKUP_TIME_KEY, t);
+            updateBackupStatus();
         });
-        document.getElementById('exportJsonBtn').addEventListener('click', () => {
-            const payload = {
-                version: '3.3.0',
-                sessionName: sessionNameInput.value.trim(),
-                stockItems,
-                masterDb,
-                scanHistory
-            };
-            downloadFile(JSON.stringify(payload, null, 2), `stock_backup_${Date.now()}.json`, 'application/json');
-            backupStatusText.textContent = `แบคอัปล่าสุด: ${formatTime(Date.now())}`;
-        });
+
         document.getElementById('importJsonInput').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
@@ -1216,20 +1329,16 @@
             reader.onload = () => {
                 try {
                     const data = JSON.parse(reader.result);
-                    if (Array.isArray(data)) stockItems = data;
-                    else {
-                        if (Array.isArray(data.stockItems)) stockItems = data.stockItems;
+                    if (Array.isArray(data)) {
+                        stockItems = data;
+                    } else if (data && Array.isArray(data.stockItems)) {
+                        stockItems = data.stockItems;
                         if (data.masterDb) masterDb = data.masterDb;
-                        if (Array.isArray(data.scanHistory)) scanHistory = data.scanHistory;
-                        if (typeof data.sessionName === 'string') sessionNameInput.value = data.sessionName;
+                        if (data.scanHistory) scanHistory = data.scanHistory;
+                        if (data.sessionName) setSessionName(data.sessionName);
                     }
-                    try { localStorage.setItem(MASTER_KEY, JSON.stringify(masterDb)); } catch (err) {}
-                    updateMasterStatus();
-                    saveData();
-                    renderHistory();
-                    renderList();
-                    broadcastFullSync();
-                    showModal('นำเข้าสำเร็จ', 'โหลดข้อมูลจากไฟล์สำรองเรียบร้อยครับ', null, false);
+                    saveData(); renderHistory(); renderList(); broadcastFullSync();
+                    showModal('นำเข้าสำเร็จ!', 'กู้คืนข้อมูลจากไฟล์ JSON เรียบร้อยแล้วครับ', null, false);
                 } catch (err) {
                     showModal('ไฟล์ไม่ถูกต้อง', 'ไม่สามารถอ่านไฟล์ JSON นี้ได้ครับ', null, false);
                 }
@@ -1237,71 +1346,73 @@
             reader.readAsText(file);
             e.target.value = '';
         });
+
         document.getElementById('importMasterInput').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = () => {
-                const lines = String(reader.result).split(/\r?\n/);
-                let added = 0;
+                const lines = String(reader.result || '').split(/\r?\n/);
+                let count = 0;
                 lines.forEach(line => {
                     const parts = line.split(',');
                     if (parts.length >= 2) {
                         const code = parts[0].replace(/"/g, '').trim();
                         const name = parts[1].replace(/"/g, '').trim();
-                        if (code && name && code !== 'รหัสบาร์โค้ด') { masterDb[code] = name; added++; }
+                        if (code && name && code !== 'รหัสบาร์โค้ด') {
+                            masterDb[code] = name;
+                            count++;
+                        }
                     }
                 });
-                try { localStorage.setItem(MASTER_KEY, JSON.stringify(masterDb)); } catch (err) {}
-                updateMasterStatus();
-                showModal('นำเข้าฐานสินค้าสำเร็จ', `เพิ่ม/อัปเดตชื่อสินค้า ${added} รายการแล้วครับ`, null, false);
+                saveData();
+                showModal('นำเข้าฐานชื่อสินค้าแล้ว!', `เพิ่ม/อัปเดตชื่อสินค้า ${count} รายการครับ`, null, false);
             };
             reader.readAsText(file);
             e.target.value = '';
         });
+
         document.getElementById('clearAllBtn').addEventListener('click', () => {
-            showModal('ยืนยันการล้างข้อมูล', 'ต้องการล้างรายการสต็อกทั้งหมดใช่ไหมครับ? (ระบบจะเก็บ Snapshot ก่อนล้างไว้ให้กู้คืนได้)', () => {
-                try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(stockItems)); } catch (e) {}
+            if (!stockItems.length) return;
+            showModal('ล้างรายการทั้งหมด?', 'ระบบจะสำรองข้อมูลชุดปัจจุบันเก็บไว้ให้กด "กู้คืนก่อนล้าง" ได้ครับ', () => {
+                localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(stockItems));
                 stockItems = [];
                 saveData();
                 renderList();
                 broadcastFullSync();
             });
         });
+
         document.getElementById('restoreSnapshotBtn').addEventListener('click', () => {
             try {
-                const snap = localStorage.getItem(SNAPSHOT_KEY);
-                if (!snap) {
-                    showModal('ไม่พบข้อมูลก่อนล้าง', 'ยังไม่มี Snapshot ที่บันทึกไว้ก่อนล้างข้อมูลครับ', null, false);
-                    return;
+                const snap = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || 'null');
+                if (Array.isArray(snap) && snap.length > 0) {
+                    stockItems = snap;
+                    saveData();
+                    renderList();
+                    broadcastFullSync();
+                    showModal('กู้คืนสำเร็จ!', 'นำรายการก่อนล้างล่าสุดกลับมาเรียบร้อยครับ', null, false);
+                } else {
+                    showModal('ไม่มีข้อมูลสำรอง', 'ยังไม่พบข้อมูลที่สำรองไว้ก่อนล้างครับ', null, false);
                 }
-                stockItems = JSON.parse(snap);
-                saveData();
-                renderList();
-                broadcastFullSync();
-                showModal('กู้คืนสำเร็จ', 'นำรายการก่อนล้างล่าสุดกลับมาเรียบร้อยครับ', null, false);
             } catch (e) {}
         });
 
-        window.addEventListener('beforeunload', (e) => {
-            if (stockItems.length > 0) {
-                e.preventDefault();
-                e.returnValue = '';
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderHistory();
+            renderList();
+            if (window.innerWidth < 1024) switchTab('scan');
+
+            // Auto-join room from QR URL
+            const params = new URLSearchParams(window.location.search);
+            const roomParam = params.get('room');
+            if (roomParam) {
+                document.getElementById('joinRoomInput').value = roomParam.toUpperCase();
+                setTimeout(() => joinRoom(roomParam), 600);
             }
         });
-
-        // --- Init ---
-        loadData();
-        const urlRoom = new URLSearchParams(location.search).get('room');
-        if (urlRoom) {
-            document.getElementById('joinRoomInput').value = urlRoom;
-            if (window.innerWidth < 1024) {
-                syncCardBody.classList.remove('hidden');
-                syncCardBody.classList.add('flex');
-                syncChevron.classList.add('rotate-180');
-            }
-            setTimeout(() => joinRoom(urlRoom), 600);
-        }
     </script>
 </body>
 </html>
