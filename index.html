@@ -58,7 +58,7 @@
                 <div>
                     <h1 class="text-lg font-semibold leading-tight tracking-tight flex items-center gap-2">
                         สแกนนับสต็อก
-                        <span class="text-[10px] font-medium bg-white/20 px-1.5 py-0.5 rounded-md border border-white/10">v1.6</span>
+                        <span class="text-[10px] font-medium bg-white/20 px-1.5 py-0.5 rounded-md border border-white/10">v1.7</span>
                     </h1>
                     <p class="text-[11px] text-indigo-100">รวมรหัสซ้ำ & นับจำนวนอัตโนมัติ</p>
                 </div>
@@ -225,13 +225,13 @@
         let isScanning = false;
         let soundEnabled = true;
         let scanMode = 1; // 1 = เพิ่ม (+1), -1 = ตัดสต็อก (-1)
-        let torchOn = false;
-
-        // ระบบหน่วงเวลาป้องกันการสแกนรหัสเดิมรัวๆ ในเสี้ยววินาที
+        // ระบบหน่วงเวลาป้องกันการสแกนรัว (Global + Same-code cooldown)
         const cooldownOptions = [1000, 1500, 2500];
         let cooldownIndex = 1; // ค่าเริ่มต้น 1.5 วินาที
         let lastScannedCode = null;
         let lastScannedTime = 0;
+        let lastAnyScanTime = 0;
+        let isProcessingScan = false;
 
         // --- DOM Elements ---
         const toggleCameraBtn = document.getElementById('toggleCameraBtn');
@@ -418,8 +418,8 @@
             }
 
             emptyState.classList.add('hidden');
-            itemsContainer.innerHTML = filtered.map(item => `
-                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex flex-col gap-2.5">
+            itemsContainer.innerHTML = filtered.map((item, idx) => `
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex flex-col gap-2.5" data-code="${escapeHtml(item.code)}">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0 flex-1">
                             <div class="font-mono font-bold text-slate-800 text-sm truncate">${escapeHtml(item.code)}</div>
@@ -427,31 +427,55 @@
                                 type="text"
                                 value="${escapeHtml(item.note || '')}"
                                 placeholder="เพิ่มชื่อสินค้า/หมายเหตุ..."
-                                onchange="updateNote('${escapeHtml(item.code)}', this.value)"
+                                data-action="note"
                                 class="mt-1 w-full text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                             >
                         </div>
-                        <button onclick="deleteItem('${escapeHtml(item.code)}')" class="text-slate-300 hover:text-rose-500 p-1.5 transition" title="ลบรายการ">
-                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        <button type="button" data-action="delete" class="text-slate-400 hover:text-rose-500 active:scale-95 p-2 transition rounded-lg hover:bg-rose-50" title="ลบรายการ">
+                            <i class="fa-solid fa-trash-can text-sm pointer-events-none"></i>
                         </button>
                     </div>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-100">
                         <span class="text-[11px] text-slate-400">จำนวนสต็อก</span>
                         <div class="flex items-center gap-1.5">
-                            <button onclick="updateQty('${escapeHtml(item.code)}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold flex items-center justify-center transition">-</button>
+                            <button type="button" data-action="dec" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold flex items-center justify-center transition">-</button>
                             <input
                                 type="number"
                                 min="1"
                                 value="${item.qty}"
-                                onchange="setDirectQty('${escapeHtml(item.code)}', this.value)"
+                                data-action="qty"
                                 class="w-14 h-8 text-center font-bold text-sm text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             >
-                            <button onclick="updateQty('${escapeHtml(item.code)}', 1)" class="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold flex items-center justify-center transition">+</button>
+                            <button type="button" data-action="inc" class="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold flex items-center justify-center transition">+</button>
                         </div>
                     </div>
                 </div>
             `).join('');
         }
+
+        // ใช้ Event Delegation เพื่อแก้ปัญหาปุ่มลบ/เพิ่ม/ลด กดไม่ได้เมื่อรหัสบาร์โค้ดมีอักขระพิเศษ
+        itemsContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const card = btn.closest('[data-code]');
+            if (!card) return;
+            const code = card.getAttribute('data-code');
+            const action = btn.getAttribute('data-action');
+            if (action === 'delete') deleteItem(code);
+            else if (action === 'inc') updateQty(code, 1);
+            else if (action === 'dec') updateQty(code, -1);
+        });
+
+        itemsContainer.addEventListener('change', (e) => {
+            const input = e.target.closest('input[data-action]');
+            if (!input) return;
+            const card = input.closest('[data-code]');
+            if (!card) return;
+            const code = card.getAttribute('data-code');
+            const action = input.getAttribute('data-action');
+            if (action === 'note') updateNote(code, input.value);
+            else if (action === 'qty') setDirectQty(code, input.value);
+        });
 
         function setDirectQty(code, rawValue) {
             const item = stockItems.find(i => i.code === code);
@@ -499,19 +523,14 @@
                 cameraPlaceholder.classList.add('hidden');
                 if (!html5QrCode) {
                     const formats = [
-                        Html5QrcodeSupportedFormats.QR_CODE,
-                        Html5QrcodeSupportedFormats.AZTEC,
-                        Html5QrcodeSupportedFormats.CODABAR,
-                        Html5QrcodeSupportedFormats.CODE_39,
-                        Html5QrcodeSupportedFormats.CODE_93,
                         Html5QrcodeSupportedFormats.CODE_128,
-                        Html5QrcodeSupportedFormats.DATA_MATRIX,
-                        Html5QrcodeSupportedFormats.ITF,
+                        Html5QrcodeSupportedFormats.CODE_39,
                         Html5QrcodeSupportedFormats.EAN_13,
                         Html5QrcodeSupportedFormats.EAN_8,
-                        Html5QrcodeSupportedFormats.PDF_417,
                         Html5QrcodeSupportedFormats.UPC_A,
-                        Html5QrcodeSupportedFormats.UPC_E
+                        Html5QrcodeSupportedFormats.UPC_E,
+                        Html5QrcodeSupportedFormats.ITF,
+                        Html5QrcodeSupportedFormats.QR_CODE
                     ];
                     html5QrCode = new Html5Qrcode("reader", {
                         formatsToSupport: formats,
@@ -520,28 +539,32 @@
                     });
                 }
                 const config = {
-                    fps: 12,
-                    // ขยายกรอบสแกนเป็น 85% ของหน้าจอ เพื่อให้ครอปบาร์โค้ดเส้นยาวๆ อย่างกล่อง DENSO ได้ครบทั้งแท่ง
+                    fps: 10,
                     qrbox: (viewfinderWidth, viewfinderHeight) => {
-                        const width = Math.max(220, Math.floor(viewfinderWidth * 0.85));
-                        const height = Math.max(120, Math.floor(viewfinderHeight * 0.45));
+                        const width = Math.max(240, Math.floor(viewfinderWidth * 0.88));
+                        const height = Math.max(100, Math.floor(viewfinderHeight * 0.35));
                         return { width, height };
                     }
                 };
 
                 await html5QrCode.start(
-                    { facingMode: "environment" }, // ใช้กล้องหลังมือถือเป็นหลัก
+                    { facingMode: "environment" },
                     config,
                     (decodedText) => {
+                        if (isProcessingScan) return;
                         const now = Date.now();
                         const cooldown = cooldownOptions[cooldownIndex];
-                        // ป้องกันการสแกนรหัสเดิมซ้ำเร็วเกินไป
-                        if (decodedText === lastScannedCode && (now - lastScannedTime) < cooldown) {
-                            return;
-                        }
+                        // ป้องกันการสแกนติด 3 ครั้งรวด (Global lock 700ms + Same-code cooldown)
+                        if ((now - lastAnyScanTime) < 700) return;
+                        if (decodedText === lastScannedCode && (now - lastScannedTime) < cooldown) return;
+
+                        isProcessingScan = true;
+                        lastAnyScanTime = now;
                         lastScannedCode = decodedText;
                         lastScannedTime = now;
+
                         addBarcode(decodedText);
+                        setTimeout(() => { isProcessingScan = false; }, 150);
                     },
                     (errorMessage) => {
                         // Ignore frame decode errors
