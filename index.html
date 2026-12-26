@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ระบบสแกนบาร์โค้ดนับสต็อก v3.3.4</title>
+    <meta name="description" content="ระบบสแกนบาร์โค้ดนับสต็อกและซิงก์ข้อมูลมือถือเข้าคอมพิวเตอร์แบบเรียลไทม์">
+    <title>ระบบสแกนบาร์โค้ดนับสต็อก v3.4.0</title>
 
-    <!-- iOS Web App / PWA -->
+    <!-- Brand Favicon & iOS Web App / PWA -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="สแกนสต็อก">
-    <meta name="theme-color" content="#4f46e5">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Cpath d='M42 52h10v76H42zm18 0h6v76h-6zm14 0h14v76H74zm22 0h6v76h-6zm14 0h10v76h-10zm18 0h10v76h-10z' fill='%23fff'/%3E%3C/svg%3E">
+    <meta name="apple-mobile-web-app-title" content="StockScan">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e1b4b'/%3E%3Cstop offset='100%25' stop-color='%233730a3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='38' fill='url(%23g)'/%3E%3Cpath d='M36 56V42a6 6 0 0 1 6-6h14M124 36h14a6 6 0 0 1 6 6v14M144 124v14a6 6 0 0 1-6 6h-14M56 144H42a6 6 0 0 1-6-6v-14' stroke='%23ffffff' stroke-width='7' stroke-linecap='round' fill='none' opacity='0.9'/%3E%3Cpath d='M52 58h9v64h-9zm15 0h5v64h-5zm11 0h12v64H78zm18 0h5v64h-5zm11 0h9v64h-9zm15 0h6v64h-6z' fill='%23ffffff'/%3E%3Crect x='30' y='87' width='120' height='6' rx='3' fill='%2334d399'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e1b4b'/%3E%3Cstop offset='100%25' stop-color='%233730a3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='38' fill='url(%23g)'/%3E%3Cpath d='M36 56V42a6 6 0 0 1 6-6h14M124 36h14a6 6 0 0 1 6 6v14M144 124v14a6 6 0 0 1-6 6h-14M56 144H42a6 6 0 0 1-6-6v-14' stroke='%23ffffff' stroke-width='7' stroke-linecap='round' fill='none' opacity='0.9'/%3E%3Cpath d='M52 58h9v64h-9zm15 0h5v64h-5zm11 0h12v64H78zm18 0h5v64h-5zm11 0h9v64h-9zm15 0h6v64h-6z' fill='%23ffffff'/%3E%3Crect x='30' y='87' width='120' height='6' rx='3' fill='%2334d399'/%3E%3C/svg%3E">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -21,13 +23,14 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'Noto Sans Thai', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
                     }
                 }
             }
         };
     </script>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Html5-QRCode -->
@@ -39,51 +42,110 @@
 
     <style>
         body {
-            background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+            background-color: #f8fafc;
             -webkit-tap-highlight-color: transparent;
         }
         .dark body {
-            background: radial-gradient(circle at top left, #1e1b4b 0%, #0f172a 45%, #020617 100%);
+            background-color: #0b1120;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
         }
         #reader video {
             width: 100% !important;
             height: 100% !important;
             object-fit: cover !important;
-            border-radius: 1rem;
+            border-radius: 0.75rem;
         }
         @keyframes scanLine {
-            0% { top: 8%; opacity: 0.4; }
+            0% { top: 8%; opacity: 0.45; }
             50% { top: 88%; opacity: 1; }
-            100% { top: 8%; opacity: 0.4; }
+            100% { top: 8%; opacity: 0.45; }
         }
         .scan-laser { animation: scanLine 2.1s ease-in-out infinite; }
         @keyframes countPop {
             0% { transform: scale(1); }
-            40% { transform: scale(1.2); }
+            40% { transform: scale(1.16); }
             100% { transform: scale(1); }
         }
-        .count-pop { animation: countPop 0.28s ease-out; }
+        .count-pop { animation: countPop 0.26s ease-out; }
         @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(8px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .tab-panel { animation: fadeUp 0.2s ease-out; }
+        .tab-panel { animation: fadeUp 0.18s ease-out; }
         @keyframes flashGreen {
-            0% { box-shadow: inset 0 0 0 0 rgba(16, 185, 129, 0.8); }
-            100% { box-shadow: inset 0 0 0 28px rgba(16, 185, 129, 0); }
+            0% { box-shadow: inset 0 0 0 0 rgba(16, 185, 129, 0.85); }
+            100% { box-shadow: inset 0 0 0 24px rgba(16, 185, 129, 0); }
         }
         @keyframes flashRed {
-            0% { box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0.8); }
-            100% { box-shadow: inset 0 0 0 28px rgba(244, 63, 94, 0); }
+            0% { box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0.85); }
+            100% { box-shadow: inset 0 0 0 24px rgba(244, 63, 94, 0); }
         }
-        .flash-green { animation: flashGreen 0.35s ease-out; }
-        .flash-red { animation: flashRed 0.35s ease-out; }
+        .flash-green { animation: flashGreen 0.32s ease-out; }
+        .flash-red { animation: flashRed 0.32s ease-out; }
+
+        /* iOS Toggle Switch Animations */
+        .ios-switch {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+        .ios-switch input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .ios-track {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            border-radius: 9999px;
+            background-color: #cbd5e1;
+            transition: background-color 0.28s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.28s ease;
+        }
+        .dark .ios-track {
+            background-color: #334155;
+        }
+        .ios-thumb {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.25);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.2s ease;
+        }
+        .ios-switch:active .ios-thumb {
+            width: 22px;
+        }
+        .ios-switch input:checked + .ios-track {
+            background-color: #4f46e5;
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.16);
+        }
+        .ios-switch input:checked + .ios-track .ios-thumb {
+            transform: translateX(18px);
+        }
+        .ios-switch:active input:checked + .ios-track .ios-thumb {
+            transform: translateX(14px);
+        }
+        #darkModeBtn:active #darkModeKnob {
+            transform: scale(0.92);
+        }
+        #darkModeIcon {
+            transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+        }
 
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.3); border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
 
         @media print {
             header, nav, #fabScanBtn, #syncCard, #scannerCard, #exportCard, .no-print { display: none !important; }
@@ -92,31 +154,43 @@
         }
     </style>
 </head>
-<body class="text-slate-800 dark:text-slate-100 min-h-screen font-sans pb-24 lg:pb-8">
+<body class="text-slate-900 dark:text-slate-100 min-h-screen font-sans pb-24 lg:pb-8">
 
-    <!-- Header -->
-    <header class="sticky top-0 z-40 bg-indigo-600/95 dark:bg-indigo-950/90 backdrop-blur-md text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 lg:px-6 py-2.5 lg:py-3 flex items-center justify-between gap-3">
+    <!-- Header (Enterprise Slate) -->
+    <header class="sticky top-0 z-40 bg-slate-900 dark:bg-slate-950/95 backdrop-blur-md text-white border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 lg:px-6 py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-barcode text-lg"></i>
-                </div>
+                <!-- Custom Brand SVG Icon -->
+                <svg class="w-9 h-9 shrink-0 rounded-lg shadow-sm" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#1e1b4b"/>
+                            <stop offset="100%" stop-color="#3730a3"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="180" height="180" rx="34" fill="url(#brandGrad)"/>
+                    <path d="M36 56V42a6 6 0 0 1 6-6h14M124 36h14a6 6 0 0 1 6 6v14M144 124v14a6 6 0 0 1-6 6h-14M56 144H42a6 6 0 0 1-6-6v-14" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.9"/>
+                    <path d="M52 58h9v64h-9zm15 0h5v64h-5zm11 0h12v64H78zm18 0h5v64h-5zm11 0h9v64h-9zm15 0h6v64h-6z" fill="#ffffff"/>
+                    <rect x="30" y="87" width="120" height="6" rx="3" fill="#34d399"/>
+                </svg>
                 <div class="min-w-0">
-                    <h1 class="text-sm sm:text-base lg:text-lg font-semibold leading-tight tracking-tight flex items-center gap-1.5">
-                        สแกนนับสต็อก
-                        <span class="text-[9px] lg:text-[10px] font-medium bg-white/20 px-1.5 py-0.5 rounded-full border border-white/20">v3.3.4</span>
+                    <h1 class="text-sm sm:text-base font-semibold leading-tight tracking-tight flex items-center gap-2">
+                        StockScan Pro
+                        <span class="text-[10px] font-mono font-semibold bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-400/30">v3.4.0</span>
                     </h1>
-                    <p class="text-[10px] sm:text-[11px] text-indigo-100/85 truncate">ซิงก์มือถือ ↔ คอม เรียลไทม์ &amp; จัดการสต็อก</p>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">ระบบนับสต็อกบาร์โค้ด &amp; ซิงก์ข้อมูลเรียลไทม์</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-                <div id="syncHeaderBadge" class="hidden sm:flex items-center gap-1.5 bg-white/10 border border-white/15 px-2.5 py-1 rounded-full text-[11px]">
-                    <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
-                    <span id="syncLabel">ออฟไลน์</span>
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div id="syncHeaderBadge" class="hidden sm:flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-md text-[11px] font-medium">
+                    <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="syncLabel" class="text-slate-300">OFFLINE</span>
                 </div>
-                <button id="darkModeBtn" type="button" title="สลับโหมดสว่าง/มืด" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 flex items-center justify-center transition active:scale-95">
-                    <i id="darkModeIcon" class="fa-solid fa-moon text-sm"></i>
+                <button id="darkModeBtn" type="button" role="switch" aria-checked="false" title="สลับโหมดสว่าง/มืด" class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-slate-700 dark:bg-indigo-600 border border-slate-600 dark:border-indigo-500 transition-colors duration-200 focus:outline-none">
+                    <span id="darkModeKnob" class="inline-flex h-5 w-5 transform items-center justify-center rounded-full bg-white shadow-sm transition-transform duration-300 ease-out translate-x-1">
+                        <i id="darkModeIcon" class="fa-solid fa-sun text-[10px] text-amber-500"></i>
+                    </span>
                 </button>
             </div>
         </div>
@@ -124,181 +198,184 @@
 
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 lg:py-5">
-        <!-- Compact Summary Bar -->
+        <!-- KPI Summary Bar -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-4 mb-3 lg:mb-5">
-            <div class="bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm flex items-center justify-between">
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-3 lg:p-4 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div>
-                    <div class="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-medium">จำนวนรายการ (SKU)</div>
-                    <div id="totalSku" class="text-xl lg:text-2xl font-bold text-indigo-600 dark:text-indigo-400 leading-tight mt-0.5">0</div>
+                    <div class="text-[10px] lg:text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">รายการ (SKU)</div>
+                    <div id="totalSku" class="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white tabular-nums leading-tight mt-0.5">0</div>
                 </div>
-                <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
-                    <i class="fa-solid fa-boxes-stacked text-sm lg:text-base"></i>
+                <div class="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-500/20 flex items-center justify-center">
+                    <i class="fa-solid fa-boxes-stacked text-sm"></i>
                 </div>
             </div>
-            <div class="bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm flex items-center justify-between">
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-3 lg:p-4 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div>
-                    <div class="text-[10px] lg:text-xs text-slate-500 dark:text-slate-400 font-medium">ยอดรวมทั้งหมด (ชิ้น)</div>
-                    <div id="totalQty" class="text-xl lg:text-2xl font-bold text-emerald-600 dark:text-emerald-400 leading-tight mt-0.5">0</div>
+                    <div class="text-[10px] lg:text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">ยอดรวม (ชิ้น)</div>
+                    <div id="totalQty" class="text-xl lg:text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums leading-tight mt-0.5">0</div>
                 </div>
-                <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
-                    <i class="fa-solid fa-layer-group text-sm lg:text-base"></i>
+                <div class="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/20 flex items-center justify-center">
+                    <i class="fa-solid fa-layer-group text-sm"></i>
                 </div>
             </div>
-            <div class="hidden lg:flex bg-white/95 dark:bg-slate-800/90 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm items-center justify-between col-span-2">
-                <div class="min-w-0 flex-1 pr-3">
-                    <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">ชื่อรอบการนับ / หัวบิล</div>
-                    <input id="sessionNameDesktop" type="text" placeholder="เช่น นับสต็อก คลัง A" class="w-full mt-1 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="hidden lg:flex bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 items-center justify-between col-span-2 gap-4">
+                <div class="min-w-0 flex-1">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">ชื่อรอบการนับ / เอกสาร</div>
+                    <input id="sessionNameDesktop" type="text" placeholder="ระบุชื่อรอบ เช่น นับสต็อก คลัง A" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
-                <div id="backupStatusDesktop" class="text-xs text-right text-slate-500 dark:text-slate-400 shrink-0">
-                    พร้อมใช้งาน
+                <div class="text-right shrink-0">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">สถานะสำรองข้อมูล</div>
+                    <div id="backupStatusDesktop" class="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1">พร้อมใช้งาน</div>
                 </div>
             </div>
         </section>
 
-        <!-- Responsive Workspace Grid (2 Columns on PC, Tabbed on Mobile) -->
+        <!-- Workspace Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
 
             <!-- LEFT COLUMN: Sync + Camera + Manual + History -->
             <div id="tabScan" class="tab-panel lg:col-span-4 space-y-3 lg:space-y-4">
 
-                <!-- Sync Card (Collapsible on Mobile) -->
-                <section id="syncCard" class="bg-white/95 dark:bg-slate-800/90 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm overflow-hidden">
-                    <button id="toggleSyncPanelBtn" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition">
+                <!-- Sync Card -->
+                <section id="syncCard" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <button id="toggleSyncPanelBtn" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
                         <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-wifi text-indigo-600 dark:text-indigo-400 text-xs"></i>
-                            <span class="text-xs font-semibold">ซิงก์มือถือ ↔ คอมพิวเตอร์</span>
+                            <i class="fa-solid fa-link text-indigo-600 dark:text-indigo-400 text-xs"></i>
+                            <span class="text-xs font-semibold uppercase tracking-wide">ซิงก์มือถือ ↔ คอมพิวเตอร์</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="syncCardStatus" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">ออฟไลน์</span>
+                            <span id="syncCardStatus" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">OFFLINE</span>
                             <i id="syncChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 lg:hidden transition-transform"></i>
                         </div>
                     </button>
 
-                    <div id="syncPanelBody" class="hidden lg:block px-3.5 pb-3.5 pt-1 border-t border-slate-100 dark:border-slate-700/60 space-y-2.5">
-                        <button id="createRoomBtn" type="button" class="w-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs font-semibold py-2 px-3 rounded-xl border border-indigo-200/70 dark:border-indigo-500/30 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <div id="syncPanelBody" class="hidden lg:block px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                        <button id="createRoomBtn" type="button" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-xs font-semibold py-2 px-3 rounded-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
                             <i class="fa-solid fa-qrcode"></i> เปิดห้องรับสแกนบนคอม (สร้าง QR)
                         </button>
 
-                        <div id="hostQrArea" class="hidden bg-slate-50 dark:bg-slate-900/60 rounded-xl p-3 border border-slate-200/80 dark:border-slate-700 text-center space-y-2">
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400">สแกน QR หรือกรอกรหัสห้องนี้บนมือถือ</div>
-                            <div id="qrcodeContainer" class="flex justify-center bg-white p-2 rounded-xl w-fit mx-auto shadow-sm"></div>
+                        <div id="hostQrArea" class="hidden bg-slate-50 dark:bg-slate-950 rounded-lg p-3 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">สแกน QR หรือกรอกรหัสห้องบนมือถือ</div>
+                            <div id="qrcodeContainer" class="flex justify-center bg-white p-2 rounded-lg w-fit mx-auto border border-slate-200"></div>
                             <div class="flex items-center justify-center gap-2">
                                 <span id="hostRoomCode" class="font-mono text-base font-bold tracking-widest text-indigo-600 dark:text-indigo-400">------</span>
-                                <button id="copyRoomCodeBtn" type="button" class="text-[11px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 px-2 py-0.5 rounded-lg hover:bg-slate-100 transition">
+                                <button id="copyRoomCodeBtn" type="button" class="text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded hover:bg-slate-100 transition">
                                     คัดลอก
                                 </button>
                             </div>
                         </div>
 
                         <div class="flex gap-2">
-                            <input id="joinRoomInput" type="text" maxlength="8" placeholder="ใส่รหัสห้อง 6 หลัก..." class="flex-1 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <button id="joinRoomBtn" type="button" class="bg-slate-800 hover:bg-slate-900 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl transition active:scale-95">
+                            <input id="joinRoomInput" type="text" maxlength="8" placeholder="รหัสห้อง 6 หลัก..." class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button id="joinRoomBtn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition active:scale-95">
                                 เชื่อมต่อ
                             </button>
                         </div>
 
-                        <button id="disconnectSyncBtn" type="button" class="hidden w-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-semibold py-2 px-3 rounded-xl border border-rose-200/80 dark:border-rose-500/30 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                        <button id="disconnectSyncBtn" type="button" class="hidden w-full bg-transparent hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold py-2 px-3 rounded-lg border border-rose-200 dark:border-rose-500/30 transition flex items-center justify-center gap-2">
                             <i class="fa-solid fa-link-slash"></i> ตัดการเชื่อมต่อ / ปิดห้อง
                         </button>
                     </div>
                 </section>
 
                 <!-- Camera & Scan Controls Card -->
-                <section id="scannerCard" class="bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
-                    <!-- Camera Viewport (Expanded for easier scanning) -->
-                    <div id="cameraViewport" class="relative w-full aspect-[3/4] sm:aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden shadow-inner border border-slate-800">
+                <section id="scannerCard" class="bg-white dark:bg-slate-900 rounded-xl p-3 lg:p-4 border border-slate-200 dark:border-slate-800">
+                    <!-- Camera Viewport -->
+                    <div id="cameraViewport" class="relative w-full aspect-[3/4] sm:aspect-[4/3] bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
                         <div id="reader" class="w-full h-full"></div>
 
                         <!-- Placeholder centered -->
                         <div id="cameraPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4 text-center pointer-events-none z-10">
-                            <div class="w-14 h-14 rounded-2xl bg-slate-800/85 flex items-center justify-center mb-2.5 border border-slate-700">
-                                <i class="fa-solid fa-camera-slash text-2xl"></i>
+                            <div class="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center mb-2.5 border border-slate-800">
+                                <i class="fa-solid fa-camera-slash text-xl"></i>
                             </div>
                             <div class="text-sm font-semibold text-slate-200">กล้องปิดอยู่</div>
                             <div class="text-[11px] text-slate-400 mt-1">กดปุ่ม "เปิดกล้อง" ด้านล่างเพื่อเริ่มสแกน</div>
                         </div>
 
-                        <!-- Viewfinder 4 Corners (Wider) -->
+                        <!-- Viewfinder 4 Corners -->
                         <div id="viewfinderOverlay" class="hidden absolute inset-0 pointer-events-none z-20">
                             <div class="absolute inset-[10%]">
-                                <div class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-emerald-400 rounded-tl-xl"></div>
-                                <div class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-emerald-400 rounded-tr-xl"></div>
-                                <div class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-emerald-400 rounded-bl-xl"></div>
-                                <div class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-emerald-400 rounded-br-xl"></div>
+                                <div class="absolute top-0 left-0 w-7 h-7 border-t-[3px] border-l-[3px] border-emerald-400 rounded-tl-md"></div>
+                                <div class="absolute top-0 right-0 w-7 h-7 border-t-[3px] border-r-[3px] border-emerald-400 rounded-tr-md"></div>
+                                <div class="absolute bottom-0 left-0 w-7 h-7 border-b-[3px] border-l-[3px] border-emerald-400 rounded-bl-md"></div>
+                                <div class="absolute bottom-0 right-0 w-7 h-7 border-b-[3px] border-r-[3px] border-emerald-400 rounded-br-md"></div>
                                 <div class="scan-laser absolute left-2 right-2 h-0.5 bg-emerald-400 shadow-[0_0_8px_#34d399]"></div>
                             </div>
                         </div>
 
                         <!-- Single Scan Paused Overlay -->
-                        <div id="resumeOverlay" class="hidden absolute inset-0 z-30 bg-slate-900/60 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center">
-                            <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center mb-2">
+                        <div id="resumeOverlay" class="hidden absolute inset-0 z-30 bg-slate-950/75 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center">
+                            <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-400 flex items-center justify-center mb-2">
                                 <i class="fa-solid fa-check text-xl"></i>
                             </div>
                             <div id="pausedCodeText" class="text-sm font-mono font-bold text-white mb-3 truncate max-w-full px-2"></div>
-                            <button id="resumeScanBtn" type="button" class="bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold px-6 py-3 rounded-2xl shadow-lg active:scale-95 transition flex items-center gap-2">
+                            <button id="resumeScanBtn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-6 py-3 rounded-xl shadow-lg active:scale-95 transition flex items-center gap-2">
                                 <i class="fa-solid fa-play"></i> แตะเพื่อสแกนต่อทันที
                             </button>
                         </div>
 
                         <!-- Multiplier Badge -->
-                        <div id="multBadge" class="hidden absolute top-2.5 right-2.5 z-20 bg-indigo-600/90 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow">
-                            โหมด x1
+                        <div id="multBadge" class="hidden absolute top-2.5 right-2.5 z-20 bg-indigo-600 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-indigo-400/40">
+                            x1
                         </div>
 
                         <!-- Scan Toast -->
-                        <div id="scanToast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-slate-900/90 text-white text-xs font-medium px-3.5 py-1.5 rounded-full shadow-lg border border-white/10 whitespace-nowrap max-w-[92%] truncate"></div>
+                        <div id="scanToast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 text-white text-xs font-mono font-medium px-3 py-1.5 rounded-lg border border-slate-700 whitespace-nowrap max-w-[92%] truncate"></div>
                     </div>
 
                     <!-- Primary Camera Buttons -->
                     <div class="flex items-center gap-2 mt-3">
-                        <button id="toggleCameraBtn" type="button" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2">
+                        <button id="toggleCameraBtn" type="button" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 px-4 rounded-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
                             <i class="fa-solid fa-camera"></i> <span>เปิดกล้อง</span>
                         </button>
-                        <button id="switchCamBtn" type="button" title="สลับกล้อง" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 w-10 h-10 rounded-xl flex items-center justify-center transition active:scale-95">
+                        <button id="switchCamBtn" type="button" title="สลับกล้อง" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 w-10 h-10 rounded-lg flex items-center justify-center transition active:scale-95">
                             <i class="fa-solid fa-camera-rotate"></i>
                         </button>
-                        <button id="torchBtn" type="button" title="ไฟฉาย" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 w-10 h-10 rounded-xl flex items-center justify-center transition active:scale-95">
+                        <button id="torchBtn" type="button" title="ไฟฉาย" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 w-10 h-10 rounded-lg flex items-center justify-center transition active:scale-95">
                             <i class="fa-solid fa-bolt"></i>
                         </button>
                     </div>
 
                     <!-- Mode (+ / -) & Multiplier -->
                     <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
-                        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900/70 p-0.5 border border-slate-200/70 dark:border-slate-700">
-                            <button id="modeAddBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm transition">+ รับเข้า</button>
-                            <button id="modeSubBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition">- ตัดสต็อก</button>
+                        <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-950 p-0.5 border border-slate-200 dark:border-slate-800">
+                            <button id="modeAddBtn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-emerald-600 text-white transition">+ รับเข้า</button>
+                            <button id="modeSubBtn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-400 transition">- ตัดสต็อก</button>
                         </div>
                         <div class="flex items-center gap-1">
-                            <button type="button" data-mult="1" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white">x1</button>
-                            <button type="button" data-mult="6" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">x6</button>
-                            <button type="button" data-mult="12" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">x12</button>
-                            <input id="customMultInput" type="number" min="1" max="999" value="1" class="w-12 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-1.5 py-0.5 text-[11px] text-center font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                            <button type="button" data-mult="1" class="mult-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-indigo-600 text-white">x1</button>
+                            <button type="button" data-mult="6" class="mult-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">x6</button>
+                            <button type="button" data-mult="12" class="mult-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">x12</button>
+                            <input id="customMultInput" type="number" min="1" max="999" value="1" class="w-12 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-md px-1.5 py-0.5 text-[11px] font-mono text-center font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500">
                         </div>
                     </div>
 
                     <!-- Manual Input (+ เพิ่ม) -->
                     <form id="manualForm" class="flex gap-2 mt-2.5">
-                        <input id="manualInput" type="text" placeholder="พิมพ์หรือยิงบาร์โค้ดด้วยปืนสแกน..." class="flex-1 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition active:scale-95 shrink-0">
+                        <input id="manualInput" type="text" placeholder="พิมพ์หรือยิงบาร์โค้ดด้วยปืนสแกน..." class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition active:scale-95 shrink-0">
                             + เพิ่ม
                         </button>
                     </form>
 
                     <!-- Single Scan, Auto-reset Multiplier & Cooldown -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 mt-2.5">
-                        <div class="flex items-center gap-3">
-                            <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                                <input id="singleScanChk" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
+                    <div class="flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-slate-600 dark:text-slate-400 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex flex-wrap items-center gap-3.5">
+                            <label class="ios-switch gap-2">
+                                <input id="singleScanChk" type="checkbox">
+                                <span class="ios-track"><span class="ios-thumb"></span></span>
                                 <span class="font-medium text-indigo-600 dark:text-indigo-400">สแกนทีละครั้ง</span>
                             </label>
-                            <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                                <input id="autoResetMultChk" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
-                                รีเซ็ต x1
+                            <label class="ios-switch gap-2">
+                                <input id="autoResetMultChk" type="checkbox">
+                                <span class="ios-track"><span class="ios-thumb"></span></span>
+                                <span class="font-medium">รีเซ็ต x1</span>
                             </label>
                         </div>
                         <div class="flex items-center gap-1">
                             <span>หน่วง:</span>
-                            <select id="cooldownSelect" class="bg-slate-100 dark:bg-slate-700 rounded-lg px-1.5 py-0.5 text-[11px] focus:outline-none">
+                            <select id="cooldownSelect" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-1.5 py-0.5 text-[11px] focus:outline-none">
                                 <option value="600">0.6 วิ</option>
                                 <option value="1200" selected>1.2 วิ</option>
                                 <option value="2000">2.0 วิ</option>
@@ -308,13 +385,13 @@
                     </div>
                 </section>
 
-                <!-- Scan History (Visible on Desktop or under Camera) -->
-                <section class="bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+                <!-- Scan History -->
+                <section class="bg-white dark:bg-slate-900 rounded-xl p-3 lg:p-4 border border-slate-200 dark:border-slate-800">
                     <div class="flex items-center justify-between mb-2">
-                        <h3 class="text-xs font-semibold flex items-center gap-1.5">
+                        <h3 class="text-xs font-semibold uppercase tracking-wide flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
                             <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i> ประวัติสแกนล่าสุด
                         </h3>
-                        <span class="text-[10px] text-slate-400">เก็บ 15 รายการ</span>
+                        <span class="text-[10px] text-slate-400">15 รายการล่าสุด</span>
                     </div>
                     <div id="historyList" class="space-y-1 max-h-36 overflow-y-auto text-[11px] text-slate-500 dark:text-slate-400">
                         <div class="text-center py-2 text-slate-400">ยังไม่มีประวัติการสแกน</div>
@@ -322,21 +399,21 @@
                 </section>
             </div>
 
-            <!-- RIGHT COLUMN: Stock List + Export/Settings -->
+            <!-- RIGHT COLUMN: Stock Ledger + Export/Settings -->
             <div class="lg:col-span-8 space-y-4">
                 <!-- Stock List Tab -->
-                <section id="tabList" class="tab-panel hidden lg:block bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+                <section id="tabList" class="tab-panel hidden lg:block bg-white dark:bg-slate-900 rounded-xl p-3 lg:p-4 border border-slate-200 dark:border-slate-800">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <h2 class="text-sm font-semibold flex items-center gap-2">
                             <i class="fa-solid fa-list-check text-indigo-600 dark:text-indigo-400"></i>
                             รายการสต็อกทั้งหมด
-                            <span id="saveStatus" class="text-[10px] font-normal text-slate-400 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded-full">บันทึกล่าสุด</span>
+                            <span id="saveStatus" class="text-[10px] font-mono font-normal text-slate-500 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded">บันทึกล่าสุด</span>
                         </h2>
                         <div class="flex items-center gap-1.5">
-                            <button id="viewToggleBtn" type="button" class="text-[11px] bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                            <button id="viewToggleBtn" type="button" class="text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1 rounded-md transition flex items-center gap-1">
                                 <i class="fa-solid fa-bars"></i> <span>กระชับ</span>
                             </button>
-                            <select id="sortSelect" class="text-[11px] bg-slate-100 dark:bg-slate-700 rounded-lg px-2 py-1 focus:outline-none">
+                            <select id="sortSelect" class="text-[11px] font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1 focus:outline-none">
                                 <option value="latest">ล่าสุด</option>
                                 <option value="qtyDesc">จำนวนมาก → น้อย</option>
                                 <option value="codeAsc">รหัส A-Z</option>
@@ -346,19 +423,25 @@
 
                     <div class="relative mb-3">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input id="searchInput" type="text" placeholder="ค้นหารหัสบาร์โค้ด หรือ ชื่อสินค้า..." class="w-full bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl pl-8 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input id="searchInput" type="text" placeholder="ค้นหารหัสบาร์โค้ด หรือ ชื่อสินค้า..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg pl-8 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                             <i class="fa-solid fa-xmark text-xs"></i>
                         </button>
                     </div>
 
-                    <div id="itemsContainer" class="space-y-2 lg:max-h-[calc(100vh-300px)] lg:overflow-y-auto pr-0.5">
+                    <!-- Desktop Column Header -->
+                    <div class="hidden sm:flex items-center justify-between px-3 py-1.5 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                        <span>รหัสบาร์โค้ด / ชื่อสินค้า</span>
+                        <span>จำนวน / จัดการ</span>
+                    </div>
+
+                    <div id="itemsContainer" class="space-y-1.5 lg:max-h-[calc(100vh-330px)] lg:overflow-y-auto pr-0.5">
                         <!-- Rendered by JS -->
                     </div>
                 </section>
 
                 <!-- Export & Settings Tab -->
-                <section id="tabExport" class="tab-panel hidden lg:block bg-white/95 dark:bg-slate-800/90 rounded-2xl p-3 lg:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-3">
+                <section id="tabExport" class="tab-panel hidden lg:block bg-white dark:bg-slate-900 rounded-xl p-3 lg:p-4 border border-slate-200 dark:border-slate-800 space-y-3">
                     <div class="flex items-center justify-between">
                         <h2 class="text-sm font-semibold flex items-center gap-2">
                             <i class="fa-solid fa-file-export text-indigo-600 dark:text-indigo-400"></i>
@@ -369,46 +452,46 @@
 
                     <!-- Mobile Session Name -->
                     <div class="lg:hidden">
-                        <label class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">ชื่อรอบการนับ / หัวบิล</label>
-                        <input id="sessionNameMobile" type="text" placeholder="เช่น นับสต็อก คลัง A" class="w-full mt-1 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <label class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">ชื่อรอบการนับ / เอกสาร</label>
+                        <input id="sessionNameMobile" type="text" placeholder="ระบุชื่อรอบ เช่น นับสต็อก คลัง A" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
 
                     <!-- Export Grid -->
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                        <button id="exportCsvBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                        <button id="exportCsvBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition active:scale-95 flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-file-csv"></i> CSV / Excel
                         </button>
-                        <button id="copyTsvBtn" type="button" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                        <button id="copyTsvBtn" type="button" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition active:scale-95 flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-table"></i> คัดลอก Excel
                         </button>
-                        <button id="copyLineBtn" type="button" class="bg-green-500 hover:bg-green-600 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                        <button id="copyLineBtn" type="button" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition active:scale-95 flex items-center justify-center gap-1.5">
                             <i class="fa-brands fa-line text-sm"></i> ส่ง LINE
                         </button>
-                        <button id="shareCsvBtn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                        <button id="shareCsvBtn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition active:scale-95 flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-share-nodes"></i> แชร์ไฟล์
                         </button>
-                        <button id="printBtn" type="button" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                        <button id="printBtn" type="button" class="bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-semibold py-2 px-3 rounded-lg transition active:scale-95 flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-print"></i> พิมพ์ / PDF
                         </button>
-                        <button id="backupJsonBtn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                        <button id="backupJsonBtn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition active:scale-95 flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-download"></i> สำรอง JSON
                         </button>
                     </div>
 
                     <!-- Import / Restore / Clear -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-slate-100 dark:border-slate-700/60">
-                        <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <label class="cursor-pointer bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition">
                             <i class="fa-solid fa-upload"></i> นำเข้า JSON
                             <input id="importJsonInput" type="file" accept=".json" class="hidden">
                         </label>
-                        <label class="cursor-pointer bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition border border-amber-200/70 dark:border-amber-500/30">
+                        <label class="cursor-pointer bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-amber-700 dark:text-amber-400 text-xs font-medium py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition">
                             <i class="fa-solid fa-database"></i> ชื่อสินค้า CSV
                             <input id="importMasterInput" type="file" accept=".csv" class="hidden">
                         </label>
-                        <button id="restoreSnapshotBtn" type="button" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <button id="restoreSnapshotBtn" type="button" class="bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition">
                             <i class="fa-solid fa-rotate-left"></i> กู้คืนก่อนล้าง
                         </button>
-                        <button id="clearAllBtn" type="button" class="bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-semibold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition border border-rose-200/70 dark:border-rose-500/30">
+                        <button id="clearAllBtn" type="button" class="bg-transparent hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition border border-rose-200 dark:border-rose-500/30">
                             <i class="fa-solid fa-trash-can"></i> ล้างทั้งหมด
                         </button>
                     </div>
@@ -417,23 +500,23 @@
         </div>
     </main>
 
-    <!-- Mobile Floating Action Button (Shown only on List/Export tabs) -->
-    <button id="fabScanBtn" type="button" class="hidden lg:hidden fixed bottom-20 right-4 z-40 w-13 h-13 w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-xl flex items-center justify-center active:scale-95 transition">
+    <!-- Mobile Floating Action Button -->
+    <button id="fabScanBtn" type="button" class="hidden lg:hidden fixed bottom-20 right-4 z-40 w-13 h-13 w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg border border-indigo-400/40 flex items-center justify-center active:scale-95 transition">
         <i class="fa-solid fa-qrcode text-xl"></i>
     </button>
 
     <!-- Mobile Bottom Navigation Bar -->
     <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5">
         <div class="grid grid-cols-3 gap-1 max-w-md mx-auto">
-            <button type="button" data-tab="scan" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-500/15">
+            <button type="button" data-tab="scan" class="nav-btn flex flex-col items-center py-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/15">
                 <i class="fa-solid fa-barcode text-base"></i>
                 <span class="text-[10px] font-semibold mt-0.5">สแกน</span>
             </button>
-            <button type="button" data-tab="list" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+            <button type="button" data-tab="list" class="nav-btn flex flex-col items-center py-1.5 rounded-lg text-slate-500 dark:text-slate-400">
                 <i class="fa-solid fa-boxes-stacked text-base"></i>
                 <span class="text-[10px] font-semibold mt-0.5">รายการสต็อก</span>
             </button>
-            <button type="button" data-tab="export" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+            <button type="button" data-tab="export" class="nav-btn flex flex-col items-center py-1.5 rounded-lg text-slate-500 dark:text-slate-400">
                 <i class="fa-solid fa-file-export text-base"></i>
                 <span class="text-[10px] font-semibold mt-0.5">ส่งออก/ตั้งค่า</span>
             </button>
@@ -441,19 +524,19 @@
     </nav>
 
     <!-- Undo Bar -->
-    <div id="undoBar" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3">
+    <div id="undoBar" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3">
         <span id="undoText">ลบรายการแล้ว</span>
         <button id="undoBtn" type="button" class="text-emerald-400 font-bold hover:underline">ย้อนกลับ</button>
     </div>
 
     <!-- Modal Dialog -->
-    <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
-            <h3 id="modalTitle" class="text-base font-bold text-slate-800 dark:text-white">แจ้งเตือน</h3>
+    <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
+            <h3 id="modalTitle" class="text-base font-bold text-slate-900 dark:text-white">แจ้งเตือน</h3>
             <p id="modalMessage" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 whitespace-pre-line leading-relaxed"></p>
             <div class="flex justify-end gap-2 mt-4">
-                <button id="modalCancelBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition">ยกเลิก</button>
-                <button id="modalConfirmBtn" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">ตกลง</button>
+                <button id="modalCancelBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition">ยกเลิก</button>
+                <button id="modalConfirmBtn" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">ตกลง</button>
             </div>
         </div>
     </div>
@@ -473,7 +556,7 @@
         let masterDb = {};
         let scanHistory = [];
         let lastUpdatedCode = null;
-        let scanMode = 1; // 1 = add, -1 = sub
+        let scanMode = 1;
         let multiplier = 1;
         let isCompactView = false;
         let lastScanMap = {};
@@ -491,7 +574,7 @@
 
         // Sync State (PeerJS)
         let peer = null;
-        let syncRole = 'none'; // 'none' | 'host' | 'client'
+        let syncRole = 'none';
         let activeConns = [];
         let hostConn = null;
 
@@ -528,6 +611,7 @@
         const manualInput = document.getElementById('manualInput');
         const darkModeBtn = document.getElementById('darkModeBtn');
         const darkModeIcon = document.getElementById('darkModeIcon');
+        const darkModeKnob = document.getElementById('darkModeKnob');
         const fabScanBtn = document.getElementById('fabScanBtn');
 
         // Modal Elements
@@ -551,7 +635,7 @@
             if (typeof modalCallback === 'function') modalCallback();
         });
 
-        // Sound feedback (Web Audio API)
+        // Sound feedback
         function playBeep(isAdd = true) {
             try {
                 const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -602,6 +686,17 @@
             localStorage.setItem(SESSION_KEY, sessionNameMobile.value);
         });
 
+        function applyThemeUI(isDark) {
+            document.documentElement.classList.toggle('dark', isDark);
+            darkModeBtn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+            darkModeKnob.classList.toggle('translate-x-6', isDark);
+            darkModeKnob.classList.toggle('translate-x-1', !isDark);
+            darkModeIcon.style.transform = isDark ? 'rotate(360deg)' : 'rotate(0deg)';
+            darkModeIcon.className = isDark
+                ? 'fa-solid fa-moon text-[10px] text-indigo-600'
+                : 'fa-solid fa-sun text-[10px] text-amber-500';
+        }
+
         function loadData() {
             try {
                 stockItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -617,11 +712,7 @@
             } catch (e) { scanHistory = []; }
             setSessionName(localStorage.getItem(SESSION_KEY) || '');
             updateBackupStatus();
-
-            if (localStorage.getItem(DARK_KEY) === '1') {
-                document.documentElement.classList.add('dark');
-                darkModeIcon.className = 'fa-solid fa-sun text-sm';
-            }
+            applyThemeUI(localStorage.getItem(DARK_KEY) === '1');
         }
 
         function saveData() {
@@ -656,16 +747,8 @@
                 existing.qty = Math.max(0, Number(existing.qty || 0) + delta);
                 existing.updatedAt = now;
                 newQty = existing.qty;
-                if (existing.qty === 0 && delta < 0) {
-                    stockItems = stockItems.filter(it => it.code !== code);
-                }
             } else if (delta > 0) {
-                stockItems.unshift({
-                    code,
-                    name: masterDb[code] || '',
-                    qty: delta,
-                    updatedAt: now
-                });
+                stockItems.push({ code, name: masterDb[code] || '', qty: delta, updatedAt: now });
                 newQty = delta;
             }
 
@@ -689,10 +772,7 @@
             saveData();
             renderHistory();
             renderList();
-
-            if (!fromRemote) {
-                broadcastFullSync();
-            }
+            if (!fromRemote) broadcastFullSync();
         }
 
         // Stock List Actions
@@ -702,9 +782,7 @@
             item.qty = Math.max(0, Number(item.qty || 0) + delta);
             item.updatedAt = new Date().toISOString();
             lastUpdatedCode = code;
-            if (item.qty === 0) {
-                stockItems = stockItems.filter(it => it.code !== code);
-            }
+            if (item.qty === 0) stockItems = stockItems.filter(it => it.code !== code);
             saveData();
             renderList();
             triggerCountPop();
@@ -779,9 +857,9 @@
                 return;
             }
             historyList.innerHTML = scanHistory.map(h => `
-                <div class="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900/50">
+                <div class="flex items-center justify-between px-2 py-1 rounded bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800/80">
                     <span class="font-mono text-slate-700 dark:text-slate-200 truncate">${h.code}</span>
-                    <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex items-center gap-2 shrink-0 tabular-nums">
                         <span class="font-bold ${h.delta > 0 ? 'text-emerald-600' : 'text-rose-500'}">${h.delta > 0 ? '+' : ''}${h.delta}</span>
                         <span class="text-[10px] text-slate-400">${h.time}</span>
                     </div>
@@ -813,8 +891,8 @@
 
             if (filtered.length === 0) {
                 itemsContainer.innerHTML = `
-                    <div class="text-center py-10 text-slate-400">
-                        <i class="fa-solid fa-box-open text-3xl mb-2 opacity-60"></i>
+                    <div class="text-center py-12 text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-lg">
+                        <i class="fa-solid fa-box-open text-2xl mb-2 opacity-60"></i>
                         <div class="text-xs font-medium">${q ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีรายการสต็อก เริ่มสแกนได้เลยครับ'}</div>
                     </div>`;
                 return;
@@ -826,33 +904,33 @@
                 const safeName = (item.name || '').replace(/"/g, '&quot;');
                 if (isCompactView) {
                     return `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isLatest ? 'border-emerald-400 bg-emerald-50/40 dark:bg-emerald-500/10' : 'border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900/40'}">
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border ${isLatest ? 'border-l-[3px] border-l-emerald-500 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}">
                         <div class="min-w-0 flex-1">
-                            <div class="font-mono text-xs font-bold truncate">${item.code}</div>
+                            <div class="font-mono text-xs font-semibold truncate">${item.code}</div>
                             <div class="text-[10px] text-slate-400 truncate">${item.name || 'ไม่มีชื่อสินค้า'}</div>
                         </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="adjustQty('${safeCode}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold hover:bg-rose-100">-</button>
-                            <button type="button" onclick="editQty('${safeCode}')" class="min-w-[34px] px-1.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${item.qty}</button>
-                            <button type="button" onclick="adjustQty('${safeCode}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold hover:bg-emerald-100">+</button>
-                            <button type="button" onclick="removeItem('${safeCode}')" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+                        <div class="flex items-center gap-1 shrink-0 tabular-nums">
+                            <button type="button" onclick="adjustQty('${safeCode}', -1)" class="w-7 h-7 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-rose-50">-</button>
+                            <button type="button" onclick="editQty('${safeCode}')" class="min-w-[36px] px-1.5 py-1 rounded bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${item.qty}</button>
+                            <button type="button" onclick="adjustQty('${safeCode}', 1)" class="w-7 h-7 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-emerald-50">+</button>
+                            <button type="button" onclick="removeItem('${safeCode}')" class="w-7 h-7 rounded text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
                         </div>
                     </div>`;
                 }
                 return `
-                <div class="p-3 rounded-2xl border ${isLatest ? 'border-l-4 border-l-emerald-500 border-emerald-200 bg-emerald-50/30 dark:bg-emerald-500/10' : 'border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900/40'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="px-3 py-2.5 rounded-lg border ${isLatest ? 'border-l-[3px] border-l-emerald-500 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/35' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
-                            <span class="font-mono text-sm font-bold text-slate-800 dark:text-white truncate">${item.code}</span>
-                            ${isLatest ? '<span class="text-[9px] font-bold bg-emerald-500 text-white px-1.5 py-0.5 rounded-full">ล่าสุด</span>' : ''}
+                            <span class="font-mono text-sm font-semibold text-slate-900 dark:text-white truncate">${item.code}</span>
+                            ${isLatest ? '<span class="text-[9px] font-semibold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded">ล่าสุด</span>' : ''}
                         </div>
-                        <input type="text" value="${safeName}" onchange="editName('${safeCode}', this.value)" placeholder="แตะเพื่อเพิ่มชื่อสินค้า / หมายเหตุ..." class="w-full mt-1 bg-transparent border-b border-dashed border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 focus:outline-none focus:border-indigo-500 py-0.5">
+                        <input type="text" value="${safeName}" onchange="editName('${safeCode}', this.value)" placeholder="แตะเพื่อเพิ่มชื่อสินค้า / หมายเหตุ..." class="w-full mt-0.5 bg-transparent border-b border-dashed border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 focus:outline-none focus:border-indigo-500 py-0.5">
                     </div>
-                    <div class="flex items-center justify-end gap-1.5 shrink-0">
-                        <button type="button" onclick="adjustQty('${safeCode}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 dark:bg-slate-700 dark:hover:bg-rose-500/20 text-slate-700 dark:text-slate-200 font-bold text-sm transition active:scale-95">-</button>
-                        <button type="button" onclick="editQty('${safeCode}')" title="แตะเพื่อแก้จำนวน" class="min-w-[44px] h-8 px-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold text-sm border border-indigo-200/60 dark:border-indigo-500/30">${item.qty}</button>
-                        <button type="button" onclick="adjustQty('${safeCode}', 1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-emerald-100 dark:bg-slate-700 dark:hover:bg-emerald-500/20 text-slate-700 dark:text-slate-200 font-bold text-sm transition active:scale-95">+</button>
-                        <button type="button" onclick="removeItem('${safeCode}')" class="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition ml-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                    <div class="flex items-center justify-end gap-1.5 shrink-0 tabular-nums">
+                        <button type="button" onclick="adjustQty('${safeCode}', -1)" class="w-8 h-8 rounded-md bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-500/20 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm transition active:scale-95">-</button>
+                        <button type="button" onclick="editQty('${safeCode}')" title="แตะเพื่อแก้จำนวน" class="min-w-[46px] h-8 px-2 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold text-sm border border-indigo-200 dark:border-indigo-500/30">${item.qty}</button>
+                        <button type="button" onclick="adjustQty('${safeCode}', 1)" class="w-8 h-8 rounded-md bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-emerald-500/20 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm transition active:scale-95">+</button>
+                        <button type="button" onclick="removeItem('${safeCode}')" class="w-8 h-8 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition ml-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
                     </div>
                 </div>`;
             }).join('');
@@ -870,13 +948,13 @@
 
         modeAddBtn.addEventListener('click', () => {
             scanMode = 1;
-            modeAddBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm transition';
-            modeSubBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition';
+            modeAddBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-emerald-600 text-white transition';
+            modeSubBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
         });
         modeSubBtn.addEventListener('click', () => {
             scanMode = -1;
-            modeSubBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-rose-600 text-white shadow-sm transition';
-            modeAddBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition';
+            modeSubBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-rose-600 text-white transition';
+            modeAddBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
         });
 
         function setMultiplier(val) {
@@ -885,10 +963,10 @@
             document.querySelectorAll('.mult-btn').forEach(btn => {
                 const active = Number(btn.dataset.mult) === multiplier;
                 btn.className = active
-                    ? 'mult-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white'
-                    : 'mult-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200';
+                    ? 'mult-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-indigo-600 text-white'
+                    : 'mult-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
             });
-            multBadge.textContent = `โหมดยิงทีละ ${multiplier} ชิ้น`;
+            multBadge.textContent = `x${multiplier}`;
             multBadge.classList.toggle('hidden', multiplier <= 1);
         }
         document.querySelectorAll('.mult-btn').forEach(btn => {
@@ -1052,8 +1130,8 @@
             navBtns.forEach(btn => {
                 const active = btn.dataset.tab === tab;
                 btn.className = active
-                    ? 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-500/15'
-                    : 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400';
+                    ? 'nav-btn flex flex-col items-center py-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/15'
+                    : 'nav-btn flex flex-col items-center py-1.5 rounded-lg text-slate-500 dark:text-slate-400';
             });
         }
         navBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
@@ -1069,15 +1147,15 @@
         const syncChevron = document.getElementById('syncChevron');
         toggleSyncPanelBtn.addEventListener('click', () => {
             if (window.innerWidth >= 1024) return;
-            syncPanelBody.classList.toggle('hidden');
-            syncChevron.classList.toggle('rotate-180');
+            const isHidden = syncPanelBody.classList.toggle('hidden');
+            syncChevron.style.transform = isHidden ? '' : 'rotate(180deg)';
         });
 
-        // Dark Mode
+        // Dark Mode Switch
         darkModeBtn.addEventListener('click', () => {
-            const isDark = document.documentElement.classList.toggle('dark');
+            const isDark = !document.documentElement.classList.contains('dark');
             localStorage.setItem(DARK_KEY, isDark ? '1' : '0');
-            darkModeIcon.className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+            applyThemeUI(isDark);
         });
 
         // --- Two-Way Realtime Sync (PeerJS) ---
@@ -1089,10 +1167,10 @@
         function setSyncUI(text, connected) {
             syncLabel.textContent = text;
             syncCardStatus.textContent = text;
-            syncDot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' : 'w-2 h-2 rounded-full bg-slate-300';
+            syncDot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' : 'w-2 h-2 rounded-full bg-slate-400';
             syncCardStatus.className = connected
-                ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                : 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300';
+                ? 'text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30'
+                : 'text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700';
             disconnectSyncBtn.classList.toggle('hidden', syncRole === 'none');
         }
 
@@ -1105,7 +1183,7 @@
             } catch (e) {}
             syncRole = 'none';
             document.getElementById('hostQrArea').classList.add('hidden');
-            setSyncUI('ออฟไลน์', false);
+            setSyncUI('OFFLINE', false);
         }
         disconnectSyncBtn.addEventListener('click', disconnectSync);
 
@@ -1155,10 +1233,10 @@
             const code = genRoomCode();
             try {
                 peer = new Peer('stock-sync-' + code);
-                setSyncUI('กำลังเปิดห้อง...', false);
+                setSyncUI('CONNECTING...', false);
                 peer.on('open', () => {
                     syncRole = 'host';
-                    setSyncUI(`ห้อง ${code}`, true);
+                    setSyncUI(`ROOM ${code}`, true);
                     document.getElementById('hostRoomCode').textContent = code;
                     document.getElementById('hostQrArea').classList.remove('hidden');
                     const qrBox = document.getElementById('qrcodeContainer');
@@ -1170,7 +1248,7 @@
                 });
                 peer.on('connection', (conn) => {
                     activeConns.push(conn);
-                    setSyncUI(`เชื่อมแล้ว (${activeConns.length} เครื่อง)`, true);
+                    setSyncUI(`ONLINE (${activeConns.length})`, true);
                     conn.on('open', () => {
                         conn.send({
                             type: 'FULL_SYNC',
@@ -1183,14 +1261,14 @@
                     conn.on('data', (payload) => handleSyncPayload(payload, conn));
                     conn.on('close', () => {
                         activeConns = activeConns.filter(c => c !== conn);
-                        setSyncUI(activeConns.length ? `เชื่อมแล้ว (${activeConns.length} เครื่อง)` : `ห้อง ${code}`, true);
+                        setSyncUI(activeConns.length ? `ONLINE (${activeConns.length})` : `ROOM ${code}`, true);
                     });
                 });
                 peer.on('error', (err) => {
-                    setSyncUI('เปิดห้องไม่สำเร็จ', false);
+                    setSyncUI('ERROR', false);
                     showModal('เปิดห้องไม่สำเร็จ', `เกิดข้อผิดพลาด (${err && err.type ? err.type : 'error'})`, null, false);
                 });
-            } catch (e) { setSyncUI('เกิดข้อผิดพลาด', false); }
+            } catch (e) { setSyncUI('ERROR', false); }
         });
 
         document.getElementById('copyRoomCodeBtn').addEventListener('click', () => {
@@ -1216,7 +1294,7 @@
                 return;
             }
             disconnectSync();
-            setSyncUI(`กำลังเชื่อม ${code}...`, false);
+            setSyncUI(`JOINING ${code}...`, false);
             try {
                 peer = new Peer();
                 let opened = false;
@@ -1224,7 +1302,7 @@
                     hostConn = peer.connect('stock-sync-' + code, { reliable: true });
                     const timer = setTimeout(() => {
                         if (!opened) {
-                            setSyncUI('หมดเวลาเชื่อมต่อ', false);
+                            setSyncUI('TIMEOUT', false);
                             showModal('หาห้องไม่พบ', `ไม่สามารถเชื่อมต่อห้อง ${code} ได้\nกรุณาตรวจสอบว่าคอมยังเปิดห้องอยู่และรหัสตรงกันครับ`, null, false);
                         }
                     }, 8000);
@@ -1232,21 +1310,21 @@
                         opened = true;
                         clearTimeout(timer);
                         syncRole = 'client';
-                        setSyncUI(`เชื่อมห้อง ${code}`, true);
+                        setSyncUI(`ONLINE: ${code}`, true);
                         showModal('เชื่อมต่อสำเร็จ!', `จับคู่กับคอมพิวเตอร์ห้อง ${code} เรียบร้อยแล้ว\nข้อมูลจะซิงก์แบบเรียลไทม์ทั้ง 2 ฝั่งครับ`, null, false);
                     });
                     hostConn.on('data', (payload) => handleSyncPayload(payload, hostConn));
                     hostConn.on('close', () => {
                         syncRole = 'none';
                         hostConn = null;
-                        setSyncUI('หลุดการเชื่อมต่อ', false);
+                        setSyncUI('OFFLINE', false);
                     });
                 });
                 peer.on('error', (err) => {
-                    setSyncUI('หาห้องไม่พบ', false);
+                    setSyncUI('NOT FOUND', false);
                     showModal('เชื่อมต่อไม่สำเร็จ', `ไม่พบห้อง ${code} (${err && err.type ? err.type : 'error'})`, null, false);
                 });
-            } catch (e) { setSyncUI('เกิดข้อผิดพลาด', false); }
+            } catch (e) { setSyncUI('ERROR', false); }
         }
         document.getElementById('joinRoomBtn').addEventListener('click', () => joinRoom(document.getElementById('joinRoomInput').value));
 
@@ -1315,7 +1393,7 @@
         document.getElementById('printBtn').addEventListener('click', () => window.print());
 
         document.getElementById('backupJsonBtn').addEventListener('click', () => {
-            const payload = { version: '3.3.4', exportedAt: new Date().toISOString(), sessionName: getSessionName(), stockItems, masterDb, scanHistory };
+            const payload = { version: '3.4.0', exportedAt: new Date().toISOString(), sessionName: getSessionName(), stockItems, masterDb, scanHistory };
             downloadBlob(JSON.stringify(payload, null, 2), `stock_backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
             const t = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
             localStorage.setItem(BACKUP_TIME_KEY, t);
@@ -1405,7 +1483,6 @@
             renderList();
             if (window.innerWidth < 1024) switchTab('scan');
 
-            // Auto-join room from QR URL
             const params = new URLSearchParams(window.location.search);
             const roomParam = params.get('room');
             if (roomParam) {
