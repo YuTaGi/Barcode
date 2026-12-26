@@ -60,7 +60,7 @@
                 <div>
                     <h1 class="text-lg font-semibold leading-tight tracking-tight flex items-center gap-2">
                         สแกนนับสต็อก
-                        <span class="text-[10px] font-medium bg-white/20 px-1.5 py-0.5 rounded-md border border-white/10">v1.2</span>
+                        <span class="text-[10px] font-medium bg-white/20 px-1.5 py-0.5 rounded-md border border-white/10">v1.3</span>
                     </h1>
                     <p class="text-[11px] text-indigo-100">รวมรหัสซ้ำ & นับจำนวนอัตโนมัติ</p>
                 </div>
@@ -552,12 +552,18 @@
                 }
                 const config = {
                     fps: 15,
-                    // ขยายกรอบสแกนให้กว้างขึ้นสำหรับบาร์โค้ดเส้นยาวแบบ Code 39 / Code 128
+                    // ขยายกรอบสแกนเป็น 90% แนวนอน เพื่อให้เห็นพื้นที่ว่างสีขาวรอบบาร์โค้ดครบถ้วน
                     qrbox: (viewfinderWidth, viewfinderHeight) => {
                         return {
-                            width: Math.floor(viewfinderWidth * 0.85),
-                            height: Math.floor(Math.min(viewfinderHeight * 0.55, 180))
+                            width: Math.floor(viewfinderWidth * 0.90),
+                            height: Math.floor(Math.min(viewfinderHeight * 0.6, 200))
                         };
+                    },
+                    videoConstraints: {
+                        facingMode: "environment",
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        focusMode: "continuous"
                     }
                 };
 
@@ -649,39 +655,6 @@
                 stopCamera();
             } else {
                 startCamera();
-            }
-        });
-
-        // สแกนบาร์โค้ดจากไฟล์รูปภาพ
-        imageFileInput.addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            try {
-                // หากกล้องกำลังเปิดอยู่ ให้ปิดชั่วคราวเพื่อให้ scanFile ทำงานได้สมบูรณ์
-                if (isScanning) {
-                    await stopCamera();
-                }
-                if (!html5QrCode) {
-                    html5QrCode = new Html5Qrcode("reader", {
-                        formatsToSupport: supportedBarcodeFormats,
-                        experimentalFeatures: {
-                            useBarCodeDetectorIfSupported: true
-                        },
-                        verbose: false
-                    });
-                }
-                const decodedText = await html5QrCode.scanFile(file, false);
-                addBarcode(decodedText);
-            } catch (err) {
-                showModal(
-                    'ไม่พบบาร์โค้ดในรูปภาพ',
-                    'กรุณาเลือกรูปภาพที่เห็นบาร์โค้ดชัดเจน แสงสว่างเพียงพอ และไม่มีเงาบดบังครับ',
-                    () => {},
-                    false
-                );
-            } finally {
-                imageFileInput.value = '';
             }
         });
 
