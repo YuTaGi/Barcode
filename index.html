@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ระบบสแกนบาร์โค้ดนับสต็อก v3.3.0</title>
+    <title>ระบบสแกนบาร์โค้ดนับสต็อก v3.3.1</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -94,7 +94,7 @@
                 <div>
                     <h1 class="text-sm sm:text-base lg:text-lg font-semibold leading-tight tracking-tight flex items-center gap-1.5">
                         สแกนนับสต็อก
-                        <span class="text-[9px] lg:text-[10px] font-medium bg-white/20 backdrop-blur-sm px-1.5 py-0.5 rounded-full border border-white/20">v3.3.0</span>
+                        <span class="text-[9px] lg:text-[10px] font-medium bg-white/20 backdrop-blur-sm px-1.5 py-0.5 rounded-full border border-white/20">v3.3.1</span>
                     </h1>
                     <p class="text-[10px] lg:text-[11px] text-indigo-100/90 hidden sm:block">ซิงก์มือถือเข้าคอมแบบเรียลไทม์ & จัดการสต็อก</p>
                 </div>
@@ -951,9 +951,22 @@
                 await html5QrCode.start(
                     camConfig,
                     {
-                        fps: 10,
-                        qrbox: { width: 250, height: 150 },
-                        aspectRatio: 1.333333
+                        fps: 15,
+                        qrbox: (viewfinderWidth, viewfinderHeight) => {
+                            const w = Math.max(160, Math.floor((viewfinderWidth || 300) * 0.85));
+                            const h = Math.max(110, Math.floor((viewfinderHeight || 220) * 0.6));
+                            return { width: Math.min(w, viewfinderWidth || 300), height: Math.min(h, viewfinderHeight || 220) };
+                        },
+                        formatsToSupport: typeof Html5QrcodeSupportedFormats !== 'undefined' ? [
+                            Html5QrcodeSupportedFormats.QR_CODE,
+                            Html5QrcodeSupportedFormats.EAN_13,
+                            Html5QrcodeSupportedFormats.EAN_8,
+                            Html5QrcodeSupportedFormats.CODE_128,
+                            Html5QrcodeSupportedFormats.CODE_39,
+                            Html5QrcodeSupportedFormats.UPC_A,
+                            Html5QrcodeSupportedFormats.UPC_E,
+                            Html5QrcodeSupportedFormats.ITF
+                        ] : undefined
                     },
                     (decodedText) => {
                         const now = Date.now();
