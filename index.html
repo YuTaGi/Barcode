@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- html5-qrcode library for reliable mobile barcode scanning -->
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- Quagga2: ตัวอ่านบาร์โค้ด 1D (Code 39 / Code 128) จากรูปภาพที่แม่นยำกว่า -->
+    <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2/dist/quagga.min.js"></script>
     <!-- Tone.js for crisp beep sound without external MP3 files -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <!-- Font Awesome Icons -->
@@ -56,7 +58,10 @@
                     <i class="fa-solid fa-barcode text-xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg font-semibold leading-tight tracking-tight">สแกนนับสต็อก</h1>
+                    <h1 class="text-lg font-semibold leading-tight tracking-tight flex items-center gap-2">
+                        สแกนนับสต็อก
+                        <span class="text-[10px] font-medium bg-white/20 px-1.5 py-0.5 rounded-md border border-white/10">v1.2</span>
+                    </h1>
                     <p class="text-[11px] text-indigo-100">รวมรหัสซ้ำ & นับจำนวนอัตโนมัติ</p>
                 </div>
             </div>
@@ -407,107 +412,107 @@
                 }
             );
         }
+        // สแกนบาร์โค้ดจากไฟล์รูปภาพ (ใช้ระบบคู่: Quagga2 + html5-qrcode + ย่อรูปอัตโนมัติ)
+        imageFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
 
-        let toastTimer = null;
-        function showScanFeedback(code) {
-            lastScanCodeText.textContent = code;
-            const badge = lastScanToast.querySelector('span.shrink-0');
-            if (badge) {
-                badge.textContent = scanMode > 0 ? '+1' : '-1';
+            try {
+                // หากกล้องกำลังเปิดอยู่ ให้ปิดชั่วคราวเพื่อให้สแกนรูปได้สมบูรณ์
+                if (isScanning) {
+                    await stopCamera();
+                }
+
+                // 1. ลองอ่านด้วย html5-qrcode ก่อน (เหมาะกับ QR Code / บาร์โค้ดชัดๆ)
+                let decodedText = null;
+                try {
+                    if (!html5QrCode) {
+                        html5QrCode = new Html5Qrcode("reader", {
+                            formatsToSupport: supportedBarcodeFormats,
+                            experimentalFeatures: {
+                                useBarCodeDetectorIfSupported: true
+                            },
+                            verbose: false
+                        });
+                    }
+                    decodedText = await html5QrCode.scanFile(file, false);
+                } catch (qrErr) {
+                    decodedText = null;
+                }
+
+                // 2. ถ้าไม่เจอ ให้ใช้ Quagga2 (อ่านบาร์โค้ด 1D เส้นยาวแบบ DENSO Code 39 / Code 128)
+                if (!decodedText && typeof Quagga !== 'undefined') {
+                    decodedText = await scanImageWithQuagga(file);
+                }
+
+                if (decodedText) {
+                    addBarcode(decodedText);
+                } else {
+                    throw new Error('Not found');
+                }
+            } catch (err) {
+                showModal(
+                    'ไม่พบบาร์โค้ดในรูปภาพ',
+                    'กรุณาลองครอป (ตัด) รูปให้เหลือเฉพาะแท่งบาร์โค้ดแนวนอนชัดเจน ไม่มี QR Code หรือตัวหนังสืออื่นติดมาในรูปเยอะเกินไปครับ',
+                    () => {},
+                    false
+                );
+            } finally {
+                imageFileInput.value = '';
             }
-            lastScanToast.classList.toggle('bg-emerald-600/95', scanMode > 0);
-            lastScanToast.classList.toggle('bg-rose-600/95', scanMode < 0);
-            lastScanToast.classList.remove('hidden');
-            scannerCard.classList.remove('scan-success-ring');
-            void scannerCard.offsetWidth; // trigger reflow
-            scannerCard.classList.add('scan-success-ring');
+        });
 
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                lastScanToast.classList.add('hidden');
-            }, 1800);
-        }
+        // ฟังก์ชันช่วยย่อขนาดรูปและอ่านบาร์โค้ด 1D ด้วย Quagga2
+        function scanImageWithQuagga(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        // ย่อรูปให้กว้างไม่เกิน 1200px เพื่อลดความเพี้ยนจากกล้องมือถือความละเอียดสูง
+                        const maxWidth = 1200;
+                        const scale = Math.min(1, maxWidth / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width * scale;
+                        canvas.height = img.height * scale;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        // --- Render UI ---
-        function renderList() {
-            const uniqueCount = stockItems.length;
-            const totalQty = stockItems.reduce((sum, item) => sum + item.qty, 0);
-
-            totalUniqueCount.textContent = uniqueCount.toLocaleString();
-            totalQtyCount.textContent = totalQty.toLocaleString();
-
-            // Clear current items except emptyState
-            itemsContainer.innerHTML = '';
-
-            const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
-            const filteredItems = keyword
-                ? stockItems.filter(item =>
-                    item.code.toLowerCase().includes(keyword) ||
-                    (item.note || '').toLowerCase().includes(keyword)
-                  )
-                : stockItems;
-
-            if (filteredItems.length === 0) {
-                itemsContainer.appendChild(emptyState);
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            filteredItems.forEach((item) => {
-                const isLatest = stockItems.length > 0 && item.code === stockItems[0].code;
-                const card = document.createElement('div');
-                card.className = `bg-white rounded-2xl p-3.5 shadow-sm border ${isLatest ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200/80'} flex flex-col gap-2.5 transition`;
-
-                card.innerHTML = `
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1.5">
-                                <span class="font-mono text-base font-bold text-slate-800 break-all">${escapeHtml(item.code)}</span>
-                                ${isLatest ? '<span class="text-[10px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-md font-medium shrink-0">ล่าสุด</span>' : ''}
-                            </div>
-                            <input type="text"
-                                value="${escapeHtml(item.note || '')}"
-                                placeholder="เพิ่มชื่อสินค้า / หมายเหตุ..."
-                                data-code="${escapeHtml(item.code)}"
-                                class="note-input mt-1 w-full text-xs text-slate-600 bg-slate-50 border border-transparent focus:border-indigo-300 focus:bg-white rounded-lg px-2 py-1 focus:outline-none transition"
-                            >
-                        </div>
-                        <button class="delete-btn text-slate-400 hover:text-rose-500 p-1.5 rounded-lg transition shrink-0" data-code="${escapeHtml(item.code)}" title="ลบรายการ">
-                            <i class="fa-solid fa-xmark text-base"></i>
-                        </button>
-                    </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                        <span class="text-xs text-slate-400">จำนวนคงนับ</span>
-                        <div class="flex items-center gap-2">
-                            <button class="qty-minus w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 flex items-center justify-center font-bold transition" data-code="${escapeHtml(item.code)}">
-                                <i class="fa-solid fa-minus text-xs"></i>
-                            </button>
-                            <input type="number" min="1" value="${item.qty}" data-code="${escapeHtml(item.code)}" class="qty-input w-14 text-center text-lg font-bold text-indigo-600 bg-slate-50 border border-slate-200 rounded-xl py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500" title="แตะเพื่อพิมพ์จำนวน">
-                            <button class="qty-plus w-9 h-9 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-600 flex items-center justify-center font-bold transition" data-code="${escapeHtml(item.code)}">
-                                <i class="fa-solid fa-plus text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-                itemsContainer.appendChild(card);
-            });
-
-            // Bind dynamic events
-            document.querySelectorAll('.qty-minus').forEach(btn => {
-                btn.addEventListener('click', () => updateQty(btn.dataset.code, -1));
-            });
-            document.querySelectorAll('.qty-plus').forEach(btn => {
-                btn.addEventListener('click', () => updateQty(btn.dataset.code, 1));
-            });
-            document.querySelectorAll('.qty-input').forEach(input => {
-                input.addEventListener('change', (e) => setDirectQty(input.dataset.code, e.target.value));
-                input.addEventListener('focus', (e) => e.target.select());
-            });
-            document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', () => deleteItem(btn.dataset.code));
-            });
-            document.querySelectorAll('.note-input').forEach(input => {
-                input.addEventListener('change', (e) => updateNote(input.dataset.code, e.target.value));
+                        Quagga.decodeSingle({
+                            src: canvas.toDataURL('image/jpeg', 0.9),
+                            numOfWorkers: 0,
+                            inputStream: {
+                                size: canvas.width
+                            },
+                            locator: {
+                                patchSize: "large",
+                                halfSample: false
+                            },
+                            decoder: {
+                                readers: [
+                                    "code_39_reader",
+                                    "code_128_reader",
+                                    "ean_reader",
+                                    "ean_8_reader",
+                                    "code_93_reader",
+                                    "codabar_reader",
+                                    "i2of5_reader"
+                                ]
+                            },
+                            locate: true
+                        }, (result) => {
+                            if (result && result.codeResult && result.codeResult.code) {
+                                resolve(result.codeResult.code);
+                            } else {
+                                resolve(null);
+                            }
+                        });
+                    };
+                    img.onerror = () => resolve(null);
+                    img.src = ev.target.result;
+                };
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
             });
         }
 
