@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="ระบบสแกนบาร์โค้ดนับสต็อกและซิงก์ข้อมูลมือถือเข้าคอมพิวเตอร์แบบเรียลไทม์">
-    <title>ระบบสแกนบาร์โค้ดนับสต็อก v3.4.0</title>
+    <title>ระบบสแกนบาร์โค้ดนับสต็อก v3.4.1</title>
 
     <!-- Brand Favicon & iOS Web App / PWA -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -176,7 +176,7 @@
                 <div class="min-w-0">
                     <h1 class="text-sm sm:text-base font-semibold leading-tight tracking-tight flex items-center gap-2">
                         StockScan Pro
-                        <span class="text-[10px] font-mono font-semibold bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-400/30">v3.4.0</span>
+                        <span class="text-[10px] font-mono font-semibold bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-400/30">v3.4.1</span>
                     </h1>
                     <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">ระบบนับสต็อกบาร์โค้ด &amp; ซิงก์ข้อมูลเรียลไทม์</p>
                 </div>
@@ -999,30 +999,44 @@
                 return;
             }
             try {
-                if (!html5QrCode) html5QrCode = new Html5Qrcode('reader');
+                if (!html5QrCode) {
+                    html5QrCode = new Html5Qrcode('reader', {
+                        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+                        verbose: false
+                    });
+                }
                 const camConfig = (cameraList.length > 0 && cameraList[currentCamIdx])
                     ? { deviceId: { exact: cameraList[currentCamIdx].id } }
                     : { facingMode: 'environment' };
 
                 const formats = (typeof Html5QrcodeSupportedFormats !== 'undefined') ? [
-                    Html5QrcodeSupportedFormats.QR_CODE,
-                    Html5QrcodeSupportedFormats.EAN_13,
-                    Html5QrcodeSupportedFormats.EAN_8,
                     Html5QrcodeSupportedFormats.CODE_128,
                     Html5QrcodeSupportedFormats.CODE_39,
+                    Html5QrcodeSupportedFormats.CODE_93,
+                    Html5QrcodeSupportedFormats.CODABAR,
+                    Html5QrcodeSupportedFormats.EAN_13,
+                    Html5QrcodeSupportedFormats.EAN_8,
                     Html5QrcodeSupportedFormats.UPC_A,
                     Html5QrcodeSupportedFormats.UPC_E,
-                    Html5QrcodeSupportedFormats.ITF
+                    Html5QrcodeSupportedFormats.ITF,
+                    Html5QrcodeSupportedFormats.QR_CODE
                 ] : undefined;
 
                 await html5QrCode.start(
                     camConfig,
                     {
-                        fps: 12,
+                        fps: 15,
                         qrbox: (vw, vh) => {
-                            const w = Math.max(180, Math.floor((vw || 320) * 0.8));
-                            const h = Math.max(120, Math.floor((vh || 260) * 0.55));
+                            // กว้าง 92% สูง 32% เหมาะกับบาร์โค้ด 1D ยาวๆ อย่าง DENSO ไม่ตัดขอบซ้าย-ขวา
+                            const w = Math.max(220, Math.floor((vw || 320) * 0.92));
+                            const h = Math.max(90, Math.floor((vh || 260) * 0.32));
                             return { width: w, height: h };
+                        },
+                        videoConstraints: {
+                            facingMode: 'environment',
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 },
+                            focusMode: 'continuous'
                         },
                         ...(formats ? { formatsToSupport: formats } : {})
                     },
